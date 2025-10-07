@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-First commit - Quinn
-=======
 # Team Project Repo
 
 In this repo there are two subdirectories:
@@ -64,4 +61,5 @@ In the Project directory, options are as follows:
 Discuss in your team your ideas, and within the `Projects/docs` directory write
 a `charter.md` file with the project you are proposing.
 
->>>>>>> upstream/master
+
+
