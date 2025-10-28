@@ -25,8 +25,8 @@ Each function will have **three roles**:
 
 | Function   | Developer | Tester | Reviewer |
 |------------|-----------|--------|----------|
-| add()      | Sam       | Quinn  | Kiana    |
-| update()   | Quinn     | Kiana  | Sam      |
+| add()      | Quinn     | Sam  | Kiana    |
+| update()   | Sam     | Kiana  | Quinn      |
 | delete()   | Kiana     | Wilson | Sam      |
 | next()     | Wilson    | Sierra | Sam      |
 | today()    | Sierra    | Sam    | Kiana    |
