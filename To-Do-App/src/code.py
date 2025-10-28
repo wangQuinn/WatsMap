@@ -68,14 +68,17 @@ def parseInput(defaultHost="riku.shoshin.uwaterloo.ca", defaultDatabase="SE101_T
     parser.add_argument('-d', '--database', default=defaultDatabase, help="Database")
     parser.add_argument('-u', '--username', default=defaultUser, help="Username")
 
-    parser.add_argument("command", choices=["add", "update", "next", "login", "logout"], help="Command to execute")
+    parser.add_argument("command", choices=["add", "update", "next", "delete", "login", "logout"], help="Command to execute")
 
-
+    # args for add()
     parser.add_argument("-i", "--item", help="Task description")
     parser.add_argument("-t", "--type", help="Task type/category")
     parser.add_argument("-S", "--started", help="Start time (YYYY-MM-DD HH:MM:SS)")
     parser.add_argument("-D", "--due", help="Due time (YYYY-MM-DD HH:MM:SS)")
     parser.add_argument("--done", action="store_true", help="Mark task as done (update only)")
+
+    # args for delete()
+    parser.add_argument("--id", dest="id_", type=int, help="Id of the task to delete")
 
     parser.add_argument('-p', '--password', nargs='?', action=OptionalPassword, help="Password (optional)")
     
@@ -213,6 +216,44 @@ def add(conn, item = None, type_ = None, started = None, due =None):
         print("Error adding item")
         raise
 
+################################################################################
+
+def delete(conn, id_ = None):
+    print(" Delete an Existing Task")
+    logger.info(f"delete() called with id={id_}")
+
+    if not id_:
+        try:
+            id_ = int(input("Id of the task to delete: "))
+        except ValueError:
+            print(" Invalid id. Please enter a number")
+            return
+
+    try:
+        with conn.cursor() as cursor:
+            sql = """SELECT item FROM ToDoData WHERE id = %s"""
+            cursor.execute(sql, (id_,))
+            row = cursor.fetchone()
+        
+        if not row: 
+            print(f" No task found with id {id_}")
+            return
+        
+        print(f'\n deleting task "{row[0]}"')
+        
+        with conn.cursor() as cursor:
+            sql = """DELETE FROM ToDoData WHERE id = %s"""
+            cursor.execute(sql, (id_,))
+        conn.commit()
+
+        logger.info("Item deleted successfully")
+        print("\n Item deleted successfully")
+    
+    except pymysql.Error as err:
+        logger.error(f"Error deleting item: {err}")
+        print("Error deleting item")
+        raise
+
 
 if __name__ == "__main__":
     args = parseInput()
@@ -254,6 +295,8 @@ if __name__ == "__main__":
 
     if args.command == "add":
         add(conn, args.item, args.type, args.started, args.due)
+    elif args.command == "delete":
+        delete(conn, args.id_)
     else:
         print(f" Command '{args.command}' not found yet.")
 
