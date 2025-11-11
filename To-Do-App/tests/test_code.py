@@ -104,5 +104,79 @@ class TestAddFunction(unittest.TestCase):
         self.assertFalse(result)
         self.conn.rollback.assert_called_once()
 
+class TestDeleteFunction(unittest.TestCase):
+    def setUp(self):
+        """Set up mock connection and cursor before each test."""
+        self.conn = MagicMock()
+        self.cursor = MagicMock()
+        self.conn.cursor.return_value = self.cursor
+        self.conn.cursor.return_value.__enter__.return_value = self.cursor
+
+    def test_delete_existing_task(self):
+        """Test deleting a valid task that exists."""
+        # Mock database to return a row for the given ID
+        self.cursor.fetchone.return_value = ("Complete project",)
+
+        result = code.delete(self.conn, 1)
+
+        # Verify select and delete queries were executed correctly
+        self.assertEqual(self.cursor.execute.call_count, 2)
+        first_query, first_args = self.cursor.execute.call_args_list[0][0]
+        second_query, second_args = self.cursor.execute.call_args_list[1][0]
+        self.assertIn("SELECT item FROM ToDoData", first_query)
+        self.assertIn("DELETE FROM ToDoData", second_query)
+        self.assertEqual(first_args[1], (1,))
+        self.assertEqual(second_args[1], (1,))
+
+        # Commit should be called once
+        self.conn.commit.assert_called_once()
+
+    def test_delete_nonexistent_task(self):
+        """Test attempting to delete a task with an ID that doesn’t exist."""
+        # Mock database returning no row
+        self.cursor.fetchone.return_value = Nonegi
+
+        with patch("builtins.print") as mock_print:
+            code.delete(self.conn, 999)
+
+            # Verify message printed
+            mock_print.assert_any_call(" No task found with id 999")
+
+        # Ensure only SELECT query ran
+        self.cursor.execute.assert_called_once()
+        self.conn.commit.assert_not_called()
+
+    def test_delete_invalid_id_input(self):
+        """Test invalid (non-integer) ID input."""
+        with patch("builtins.input", return_value="abc"), \
+             patch("builtins.print") as mock_print:
+            code.delete(self.conn)
+
+            mock_print.assert_any_call(" Invalid id. Please enter a number")
+        self.cursor.execute.assert_not_called()
+        self.conn.commit.assert_not_called()
+
+    def test_delete_database_error_on_select(self):
+        """Test database error raised during the SELECT query."""
+        self.cursor.execute.side_effect = [pymysql.Error("DB Error")]
+
+        with self.assertRaises(pymysql.Error):
+            code.delete(self.conn, 2)
+        self.conn.rollback.assert_not_called()  # delete() raises immediately
+
+    def test_delete_database_error_on_delete(self):
+        """Test database error raised during the DELETE query."""
+        # First query (SELECT) returns a valid row
+        self.cursor.fetchone.return_value = ("Task X",)
+        # Second query (DELETE) raises an error
+        self.cursor.execute.side_effect = [None, pymysql.Error("DB Error")]
+
+        with self.assertRaises(pymysql.Error):
+            code.delete(self.conn, 3)
+
+        # Commit shouldn’t happen if delete fails
+        self.conn.commit.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
