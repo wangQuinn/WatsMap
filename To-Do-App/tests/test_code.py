@@ -177,6 +177,64 @@ class TestDeleteFunction(unittest.TestCase):
         # Commit shouldn’t happen if delete fails
         self.conn.commit.assert_not_called()
 
+class TestTomorrowFunction(unittest.TestCase):
+    def setUp(self):
+        """Set up mock connection and cursor before each test."""
+        self.conn = MagicMock()
+        self.cursor = MagicMock()
+        self.conn.cursor.return_value = self.cursor
+        self.conn.cursor.return_value.__enter__.return_value = self.cursor
+
+    def test_tomorrow_tasks_found(self):
+        """Test that tasks due tomorrow are retrieved correctly."""
+        fake_results = [
+            ("Finish report", "work", "2025-11-12 10:00:00"),
+            ("Buy milk", "personal", "2025-11-12 18:00:00")
+        ]
+        self.cursor.fetchall.return_value = fake_results
+
+        with patch("builtins.print") as mock_print:
+            code.tomorrow(self.conn)
+
+            # SQL query should be called once
+            self.cursor.execute.assert_called_once()
+            args, kwargs = self.cursor.execute.call_args
+            self.assertIn("SELECT", args[0])
+            self.assertIn("due", args[0])
+
+            # Prints each task
+            for task in fake_results:
+                mock_print.assert_any_call(f"{task[0]} — {task[1]} — {task[2]}")
+
+    def test_tomorrow_no_tasks(self):
+        """Test when there are no tasks due tomorrow."""
+        self.cursor.fetchall.return_value = []
+
+        with patch("builtins.print") as mock_print:
+            code.tomorrow(self.conn)
+
+            self.cursor.execute.assert_called_once()
+            mock_print.assert_any_call(" No tasks due tomorrow!")
+
+    def test_tomorrow_database_error(self):
+        """Test database error handling during query execution."""
+        self.cursor.execute.side_effect = pymysql.Error("Database error")
+
+        with patch("builtins.print") as mock_print:
+            result = code.tomorrow(self.conn)
+
+            mock_print.assert_any_call("Error retrieving tasks for tomorrow")
+            self.assertFalse(result)
+
+    def test_tomorrow_query_format(self):
+        """Test that the SQL query uses correct date comparison logic."""
+        # We expect something like WHERE DATE(due) = CURDATE() + INTERVAL 1 DAY
+        code.tomorrow(self.conn)
+        self.cursor.execute.assert_called_once()
+        query_text = self.cursor.execute.call_args[0][0]
+        self.assertIn("CURDATE()", query_text)
+        self.assertIn("INTERVAL 1 DAY", query_text)
+
 
 if __name__ == "__main__":
     unittest.main()
