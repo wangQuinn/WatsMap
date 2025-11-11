@@ -228,7 +228,7 @@ class TestTomorrowFunction(unittest.TestCase):
 
     def test_tomorrow_query_format(self):
         """Test that the SQL query uses correct date comparison logic."""
-        # We expect something like WHERE DATE(due) = CURDATE() + INTERVAL 1 DAY
+        # We expect something like WHERE DATE(due) = CURDATE() + INTERVAL 1 DAY     
         code.tomorrow(self.conn)
         self.cursor.execute.assert_called_once()
         query_text = self.cursor.execute.call_args[0][0]
