@@ -1,25 +1,32 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import "./App.css";
+import "leaflet/dist/leaflet.css";
+
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 
 function App() {
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-         <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Hello World</h1>
-      
-      
-    </>
-  )
+    <div id="map_wrapper">
+      <MapContainer
+        className="map"
+        center={[43.471222, -80.542685]}
+        zoom={17}
+        minZoom = {16}
+        scrollWheelZoom={true}
+      >
+       
+        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
+
+
+
+        <Marker position={[43.471222, -80.542685]}>
+          <Popup>
+            A pretty CSS3 popup.
+            <br /> Easily customizable.
+          </Popup>
+        </Marker>
+      </MapContainer>
+    </div>
+  );
 }
 
-export default App
+export default App;
