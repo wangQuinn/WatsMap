@@ -9,7 +9,8 @@ function App() {
       <MapContainer
         className="map"
         center={[43.471222, -80.542685]}
-        zoom={17}
+        zoom={16.5}
+        zoomSnap = {0.25}
         minZoom = {16}
         scrollWheelZoom={true}
       >
