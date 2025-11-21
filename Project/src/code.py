@@ -30,6 +30,7 @@ def connect_to_db(host, user, password, database):
         return conn
     except pymysql.Error as err:
         print(f"Error connecting to database: {err}")
+        
         return None
 
 ################################################################################
