@@ -1,10 +1,10 @@
-from fastapi import FastAPI
+from flask import Flask, request, jsonify
 import pymysql
 import json
 import os
 from datetime import datetime
 
-app = FastAPI()
+app = Flask(__name__)
 
 SESSION_FILE = os.path.join(os.path.expanduser("~"), ".schedule_session")
 
@@ -29,7 +29,6 @@ def db_connect():
     )
 
 def extract_building(room):
-    """Example: 'STC 0040' → 'STC'"""
     return room.split()[0] if room else "UNKNOWN"
 
 def weekday_letter(date):
@@ -44,10 +43,19 @@ def weekday_letter(date):
     }
     return mapping[date.weekday()]
 
-@app.get("/travel")
-def get_travel(date: str):
+@app.route("/travel", methods=["GET"])
+def get_travel():
     """Return ordered building-to-building travel list for a given date."""
-    date_obj = datetime.strptime(date, "%Y-%m-%d").date()
+    
+    date_str = request.args.get("date")
+    if not date_str:
+        return jsonify({"error": "Missing ?date=YYYY-MM-DD"}), 400
+
+    try:
+        date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except:
+        return jsonify({"error": "Date must be YYYY-MM-DD"}), 400
+
     day_letter = weekday_letter(date_obj)
 
     conn = db_connect()
@@ -62,10 +70,8 @@ def get_travel(date: str):
 
         rows = c.fetchall()
 
-    # Extract building names
     buildings = [extract_building(r["room"]) for r in rows]
 
-    # Convert to travel transitions
     travel = []
     for i in range(len(buildings) - 1):
         travel.append({
@@ -73,4 +79,7 @@ def get_travel(date: str):
             "to": buildings[i+1]
         })
 
-    return travel
+    return jsonify(travel)
+
+if __name__ == "__main__":
+    app.run(debug=True)
