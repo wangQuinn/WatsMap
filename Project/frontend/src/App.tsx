@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./App.css";
 import "leaflet/dist/leaflet.css";
 import LandingPage from "./LandingPage";
+import AuthPage from "./AuthPage";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 
 function MapView() {
@@ -32,6 +33,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
         <Route path="/map" element={<MapView />} />
       </Routes>
     </Router>

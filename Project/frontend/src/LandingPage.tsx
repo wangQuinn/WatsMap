@@ -22,7 +22,7 @@ function LandingPage() {
           Find the shortest path between your classes.
         </p>
 
-        <a href="/map" className="cta-button animate-fade-in-delay-2">
+        <a href="/auth" className="cta-button animate-fade-in-delay-2">
           Get Started →
         </a>
 
