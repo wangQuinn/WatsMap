@@ -66,3 +66,23 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+body.onboarding-theme {
+  display: block;
+  background: #0b1024;
+  color: #0f172a;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  min-height: 100vh;
+}
+
+body.onboarding-theme *,
+body.onboarding-theme *::before,
+body.onboarding-theme *::after {
+  box-sizing: border-box;
+}
+
+body.onboarding-theme a {
+  color: inherit;
+  text-decoration: none;
+}
