@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import LandingPage from "./LandingPage";
 import AuthPage from "./AuthPage";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import Onboarding from "./Onboarding";
 
 function MapView() {
   return (
@@ -35,6 +36,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/map" element={<MapView />} />
+        <Route path="/onboarding" element={<Onboarding />} />
       </Routes>
     </Router>
   );

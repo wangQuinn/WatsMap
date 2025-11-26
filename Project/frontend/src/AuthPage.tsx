@@ -28,7 +28,7 @@ function AuthPage() {
     // TODO: Add actual authentication logic here
     // For now, just navigate to the map
     console.log(isLogin ? "Logging in..." : "Signing up...", { email, password });
-    navigate("/map");
+    navigate("/onboarding");
   };
 
   return (
