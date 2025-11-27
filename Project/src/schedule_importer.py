@@ -11,16 +11,19 @@ import json
 import argparse
 
 SESSION_FILE = os.path.join(os.path.expanduser("~"), ".schedule_session")
+DEFAULT_HOST = os.getenv("SCHEDULE_DB_HOST", "127.0.0.1")
+DEFAULT_PORT = int(os.getenv("SCHEDULE_DB_PORT", "3307"))
+DEFAULT_DB = os.getenv("SCHEDULE_DB_NAME", "SE101_Team_29")
 
 ################################################################################
 # DB connection (ONLY used for import)
 ################################################################################
 
-def connect_to_db(host, user, password, database):
+def connect_to_db(host, port, user, password, database):
     try:
         conn = pymysql.connect(
-            host="127.0.0.1",   # always tunnel through localhost
-            port=3307,          # SSH tunnel port
+            host=host,
+            port=port,
             user=user,
             password=password,
             database=database
@@ -156,6 +159,9 @@ def main():
     parser.add_argument("-u", "--user")
     parser.add_argument("-p", "--password")
     parser.add_argument("-f", "--file")
+    parser.add_argument("--host")
+    parser.add_argument("--port")
+    parser.add_argument("--database")
     args = parser.parse_args()
 
     if args.command == "login":
@@ -163,7 +169,16 @@ def main():
             args.user = input("MySQL username: ")
         if not args.password:
             args.password = getpass.getpass("MySQL password: ")
-        save_session({"user": args.user, "password": args.password, "database": "SE101_Team_29"})
+        host = args.host or DEFAULT_HOST
+        database = args.database or DEFAULT_DB
+        port = int(args.port) if args.port else DEFAULT_PORT
+        save_session({
+            "user": args.user,
+            "password": args.password,
+            "database": database,
+            "host": host,
+            "port": port
+        })
         return
 
     if args.command == "logout":
@@ -172,12 +187,22 @@ def main():
 
     session = load_session()
     if not session:
-        print("Not logged in. Run `python code.py login` first.")
+        print("Not logged in. Run `python schedule_importer.py login` first.")
         return
 
-    conn = connect_to_db("127.0.0.1", session["user"], session["password"], session["database"])
+    host = os.getenv("SCHEDULE_DB_HOST", session.get("host", DEFAULT_HOST))
+    port_env = os.getenv("SCHEDULE_DB_PORT")
+    port = int(port_env) if port_env else int(session.get("port", DEFAULT_PORT))
+    database = os.getenv("SCHEDULE_DB_NAME", session.get("database", DEFAULT_DB))
+    conn = connect_to_db(host, port, session["user"], session["password"], database)
+    if not conn:
+        return
 
     if args.command == "import":
+        if not args.file:
+            print("Provide -f/--file with the Quest schedule export.")
+            conn.close()
+            return
         with open(args.file, "r") as f:
             entries = parse_schedule_text(f.read())
         insert_schedule_entries(conn, entries)

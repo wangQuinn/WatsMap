@@ -7,20 +7,30 @@ Finds shortest paths between buildings using Dijkstra's algorithm
 import json
 import math
 import sys
+import os
+from datetime import datetime, date
+from pathlib import Path
 
 import heapq
 from typing import Dict, List, Tuple, Optional
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import pymysql
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend communication
 
+SESSION_FILE = os.path.join(os.path.expanduser("~"), ".schedule_session")
+DEFAULT_DB_HOST = os.getenv("SCHEDULE_DB_HOST", "127.0.0.1")
+DEFAULT_DB_PORT = int(os.getenv("SCHEDULE_DB_PORT", "3307"))
+DEFAULT_DB_NAME = os.getenv("SCHEDULE_DB_NAME", "SE101_Team_29")
+BASE_DIR = Path(__file__).resolve().parent
+
 # Load data at startup
-with open('geoJson/buildings.json', 'r') as f:
+with open(BASE_DIR / 'geoJson' / 'buildings.json', 'r') as f:
     buildings_json = json.load(f)
 
-with open('geoJson/paths.json', 'r') as f:
+with open(BASE_DIR / 'geoJson' / 'paths.json', 'r') as f:
     paths_json = json.load(f)
 #this is for the command line command for debugging.,..
 def cli_find_path(from_code: str, to_code: str):
@@ -167,6 +177,55 @@ def format_distance(meters: float) -> str:
     return f"{int(round(meters))} m"
 
 
+def load_session() -> Optional[Dict]:
+    if os.path.exists(SESSION_FILE):
+        with open(SESSION_FILE, 'r') as f:
+            return json.load(f)
+    return None
+
+
+def db_connect():
+    session = load_session()
+    if not session:
+        raise Exception("Not logged in. Run schedule_importer login first.")
+
+    user = session.get('user')
+    password = session.get('password')
+    if not user or not password:
+        raise Exception("Session missing credentials. Run schedule_importer login again.")
+
+    host = os.getenv('SCHEDULE_DB_HOST', session.get('host', DEFAULT_DB_HOST))
+    port_env = os.getenv('SCHEDULE_DB_PORT')
+    port = int(port_env) if port_env else int(session.get('port', DEFAULT_DB_PORT))
+    database = os.getenv('SCHEDULE_DB_NAME', session.get('database', DEFAULT_DB_NAME))
+
+    return pymysql.connect(
+        host=host,
+        port=port,
+        user=user,
+        password=password,
+        database=database,
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+
+def extract_building(room: Optional[str]) -> str:
+    return room.split()[0] if room else "UNKNOWN"
+
+
+def weekday_letter(date_obj: date) -> str:
+    mapping = {
+        0: "M",
+        1: "T",
+        2: "W",
+        3: "Th",
+        4: "F",
+        5: "Sa",
+        6: "Su"
+    }
+    return mapping[date_obj.weekday()]
+
+
 
 # Build building map
 building_map = {}
@@ -197,6 +256,57 @@ def get_buildings():
             for code, info in building_map.items()
         ]
     })
+
+
+def fetch_schedule_for_date(date_obj: date) -> List[Dict]:
+    conn = db_connect()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT room, time
+                FROM ScheduleData
+                WHERE %s BETWEEN start_date AND end_date
+                AND days LIKE %s
+                ORDER BY time
+                """,
+                (date_obj, f"%{weekday_letter(date_obj)}%")
+            )
+            return cursor.fetchall()
+    finally:
+        conn.close()
+
+
+def build_travel_response(rows: List[Dict]) -> List[Dict]:
+    buildings = [extract_building(row.get('room')) for row in rows]
+    travel = []
+    for i in range(len(buildings) - 1):
+        travel.append({'from': buildings[i], 'to': buildings[i + 1]})
+    return travel
+
+
+def handle_schedule_request():
+    date_str = request.args.get('date')
+    if not date_str:
+        return jsonify({'error': 'Missing ?date=YYYY-MM-DD'}), 400
+
+    try:
+        date_obj = datetime.strptime(date_str, '%Y-%m-%d').date()
+    except ValueError:
+        return jsonify({'error': 'Date must be YYYY-MM-DD'}), 400
+
+    rows = fetch_schedule_for_date(date_obj)
+    return jsonify(build_travel_response(rows))
+
+
+@app.route('/travel', methods=['GET'])
+def legacy_travel():
+    return handle_schedule_request()
+
+
+@app.route('/api/schedule/travel', methods=['GET'])
+def schedule_travel():
+    return handle_schedule_request()
 
 @app.route('/api/path', methods=['POST'])
 def find_path():

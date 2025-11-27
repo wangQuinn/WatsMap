@@ -9,6 +9,7 @@ import {
 import "leaflet/dist/leaflet.css";
 
 const API_BASE = "http://localhost:5000/api";
+const PATH_COLORS = ["#4CAF50", "#FF9800", "#03A9F4", "#9C27B0", "#F44336", "#009688"];
 
 /* interface typing*/
 
@@ -32,11 +33,18 @@ interface PathData {
   path: PathPoint[];
 }
 
+interface TravelLeg {
+  from: string;
+  to: string;
+}
+
 export default function App() {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [fromBuilding, setFromBuilding] = useState<string>("");
   const [toBuilding, setToBuilding] = useState<string>("");
-  const [pathData, setPathData] = useState<PathData | null>(null);
+  const [pathSegments, setPathSegments] = useState<PathData[]>([]);
+  const [scheduleLegs, setScheduleLegs] = useState<TravelLeg[]>([]);
+  const [date, setDate] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -58,6 +66,21 @@ export default function App() {
       });
   }, []);
 
+  const fetchPath = async (from: string, to: string): Promise<PathData> => {
+    const response = await fetch(`${API_BASE}/path`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || `Failed to find path from ${from} to ${to}`);
+    }
+
+    return response.json();
+  };
+
   /* Call Backend to Find Path*/
   const findPath = async () => {
     if (!fromBuilding || !toBuilding) {
@@ -69,30 +92,98 @@ export default function App() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/path`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: fromBuilding, to: toBuilding }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to find path");
-      }
-
-      const data: PathData = await response.json();
-      setPathData(data);
+      const data = await fetchPath(fromBuilding, toBuilding);
+      setPathSegments([data]);
+      setScheduleLegs([]);
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
       } else {
         setError(String(err));
       }
-      setPathData(null);
+      setPathSegments([]);
+      setScheduleLegs([]);
     } finally {
       setLoading(false);
     }
   };
+
+  const loadSchedule = async () => {
+    if (!date) {
+      setError("Please select a date");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/schedule/travel?date=${date}`);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to load schedule");
+      }
+
+      const legs: TravelLeg[] = await response.json();
+
+      if (legs.length === 0) {
+        setScheduleLegs([]);
+        setPathSegments([]);
+        setError("No classes scheduled for that date.");
+        return;
+      }
+
+      const segments: PathData[] = [];
+      for (const leg of legs) {
+        const seg = await fetchPath(leg.from, leg.to);
+        segments.push(seg);
+      }
+
+      setPathSegments(segments);
+      setScheduleLegs(legs);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(String(err));
+      }
+      setPathSegments([]);
+      setScheduleLegs([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const totalDistance = pathSegments.reduce((sum, seg) => sum + seg.distance, 0);
+  const hasPaths = pathSegments.length > 0;
+  const itineraryMarkers = hasPaths
+    ? pathSegments.reduce(
+        (acc, seg, idx) => {
+          if (seg.path.length === 0) {
+            return acc;
+          }
+
+          if (idx === 0) {
+            const firstPoint = seg.path[0];
+            acc.push({
+              position: [firstPoint.lat, firstPoint.lng] as [number, number],
+              label: `${idx + 1}. ${seg.from.code}`,
+              name: seg.from.name,
+            });
+          }
+
+          const endPoint = seg.path[seg.path.length - 1];
+          acc.push({
+            position: [endPoint.lat, endPoint.lng] as [number, number],
+            label: `${idx + 2}. ${seg.to.code}`,
+            name: seg.to.name,
+          });
+
+          return acc;
+        },
+        [] as { position: [number, number]; label: string; name: string }[]
+      )
+    : [];
 
   /* ---------- UI ---------- */
 
@@ -185,6 +276,51 @@ export default function App() {
           </button>
         </div>
 
+        <hr style={{ margin: "25px 0" }} />
+
+        <div>
+          <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>
+            Daily Schedule Route
+          </h2>
+          <label
+            style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}
+          >
+            Date:
+          </label>
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "8px",
+              fontSize: "14px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginBottom: "10px",
+            }}
+          />
+          <button
+            onClick={loadSchedule}
+            disabled={loading}
+            style={{
+              width: "100%",
+              padding: "10px",
+              backgroundColor: "#1976D2",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              fontSize: "16px",
+              cursor: loading ? "not-allowed" : "pointer",
+            }}
+          >
+            {loading ? "Loading..." : "Load Day's Route"}
+          </button>
+          <p style={{ fontSize: "12px", color: "#555", marginTop: "6px" }}>
+            Loads your classes for the day and plots the optimal campus walking route.
+          </p>
+        </div>
+
         {/* Errors */}
         {error && (
           <div
@@ -202,7 +338,7 @@ export default function App() {
         )}
 
         {/* Path Summary */}
-        {pathData && (
+        {hasPaths && (
           <div
             style={{
               marginTop: "10px",
@@ -212,19 +348,40 @@ export default function App() {
               border: "1px solid #ddd",
             }}
           >
-            <h3 style={{ marginBottom: "10px" }}>Path Found.</h3>
-            <p>
-              <strong>From:</strong> {pathData.from.code}
-            </p>
-            <p>
-              <strong>To:</strong> {pathData.to.code}
-            </p>
-            <p>
-              <strong>Distance:</strong> {pathData.distance_formatted}
-            </p>
-            <p>
-              <strong>Waypoints:</strong> {pathData.path.length}
-            </p>
+            <h3 style={{ marginBottom: "10px" }}>
+              {scheduleLegs.length > 0 ? "Daily itinerary" : "Path found"}
+            </h3>
+            {scheduleLegs.length > 0 ? (
+              <>
+                <p>
+                  <strong>Total distance:</strong> {totalDistance >= 1000
+                    ? `${(totalDistance / 1000).toFixed(2)} km`
+                    : `${Math.round(totalDistance)} m`}
+                </p>
+                <ol style={{ paddingLeft: "18px" }}>
+                  {pathSegments.map((seg, idx) => (
+                    <li key={`${seg.from.code}-${seg.to.code}-${idx}`} style={{ marginBottom: "6px" }}>
+                      {seg.from.code} → {seg.to.code} ({seg.distance_formatted})
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <>
+                <p>
+                  <strong>From:</strong> {pathSegments[0].from.code}
+                </p>
+                <p>
+                  <strong>To:</strong> {pathSegments[0].to.code}
+                </p>
+                <p>
+                  <strong>Distance:</strong> {pathSegments[0].distance_formatted}
+                </p>
+                <p>
+                  <strong>Waypoints:</strong> {pathSegments[0].path.length}
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -241,37 +398,27 @@ export default function App() {
         >
           <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
 
-          {pathData && (
-            <>
-              <Polyline
-                positions={pathData.path.map((p) => [p.lat, p.lng])}
-                color="#4CAF50"
-                weight={5}
-                opacity={0.7}
-              />
+          {pathSegments.map((segment, idx) => (
+            <Polyline
+              key={`${segment.from.code}-${segment.to.code}-${idx}`}
+              positions={segment.path.map((p) => [p.lat, p.lng])}
+              pathOptions={{
+                color: PATH_COLORS[idx % PATH_COLORS.length],
+                weight: 5,
+                opacity: 0.75,
+              }}
+            />
+          ))}
 
-              <Marker position={[pathData.path[0].lat, pathData.path[0].lng]}>
-                <Popup>
-                  <strong>START</strong>
-                  <br />
-                  {pathData.from.code} - {pathData.from.name}
-                </Popup>
-              </Marker>
-
-              <Marker
-                position={[
-                  pathData.path[pathData.path.length - 1].lat,
-                  pathData.path[pathData.path.length - 1].lng,
-                ]}
-              >
-                <Popup>
-                  <strong>END</strong>
-                  <br />
-                  {pathData.to.code} - {pathData.to.name}
-                </Popup>
-              </Marker>
-            </>
-          )}
+          {itineraryMarkers.map((marker, idx) => (
+            <Marker key={`${marker.label}-${idx}`} position={marker.position}>
+              <Popup>
+                <strong>{marker.label}</strong>
+                <br />
+                {marker.name}
+              </Popup>
+            </Marker>
+          ))}
         </MapContainer>
       </div>
     </div>
