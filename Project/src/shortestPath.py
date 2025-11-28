@@ -17,6 +17,13 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 import pymysql
 
+from schedule_importer import (
+    parse_schedule_text,
+    insert_schedule_entries,
+    create_table_if_not_exists,
+    clear_schedule_table,
+)
+
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend communication
 
@@ -307,6 +314,38 @@ def legacy_travel():
 @app.route('/api/schedule/travel', methods=['GET'])
 def schedule_travel():
     return handle_schedule_request()
+    
+@app.route('/api/schedule/import', methods=['POST'])
+def import_schedule_text():
+    """Persist pasted Quest schedule text into the database."""
+    payload = request.get_json(silent=True) or {}
+    raw_text = payload.get('text', '')
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        return jsonify({'error': 'Provide schedule text in the "text" field.'}), 400
+
+    try:
+        entries = parse_schedule_text(raw_text)
+    except Exception as exc:
+        return jsonify({'error': f'Unable to parse schedule text: {exc}'}), 400
+
+    if not entries:
+        return jsonify({'error': 'No classes found in the supplied text.'}), 400
+
+    schedule_file = BASE_DIR / 'schedule.txt'
+
+    try:
+        schedule_file.write_text(raw_text.strip() + "\n", encoding='utf-8')
+        conn = db_connect()
+    except Exception as exc:
+        return jsonify({'error': str(exc)}), 400
+    try:
+        create_table_if_not_exists(conn)
+        clear_schedule_table(conn)
+        insert_schedule_entries(conn, entries)
+    finally:
+        conn.close()
+
+    return jsonify({'imported': len(entries)})
 
 @app.route('/api/path', methods=['POST'])
 def find_path():

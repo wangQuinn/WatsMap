@@ -35,6 +35,8 @@ python run_dev.py
 
 The script launches the Flask server (port 5000) and `npm run dev` (frontend Vite dev server). Stop with `Ctrl+C`; both child processes terminate automatically.
 
+> Tip: you can also paste the Quest export directly in the web UI (left sidebar) and click **Import Schedule**. The site posts to the same importer endpoint added to the backend.
+
 ## Manual Commands (if you prefer separate terminals)
 
 ```bash

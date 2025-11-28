@@ -61,6 +61,12 @@ def create_table_if_not_exists(conn):
         c.execute(sql)
     conn.commit()
 
+
+def clear_schedule_table(conn):
+    with conn.cursor() as c:
+        c.execute("TRUNCATE TABLE ScheduleData")
+    conn.commit()
+
 ################################################################################
 # Session helpers
 ################################################################################
@@ -95,10 +101,21 @@ def parse_schedule_text(text):
 
     course_blocks = re.split(r"\n(?=[A-Z]{2,4}\s\d{3,4}\s-\s)", text)
 
+    day_token = r"(?:M|T|W|Th|F|Sa|Su)+"
+    time_token = r"[\d:AMP ]+-[\d:AMP ]+"
+    room_token = r"[A-Za-z0-9\- ]+(?:\s-\s[A-Za-z0-9\- ]+)?"
+
     pattern = re.compile(
-        r"(?P<class_nbr>\d+)\s+(?P<section>\S+)\s+(?P<component>[A-Z]+)\s+"
-        r"(?P<days>[MTWThFSaSu]+)\s(?P<time>[\d:AMP -]+)\s+"
-        r"(?P<room>[A-Z0-9 ]+)\s+"
+        rf"(?P<class_nbr>\d+)\s+(?P<section>\S+)\s+(?P<component>[A-Z]+)\s+"
+        rf"(?P<days>{day_token})\s+(?P<time>{time_token})\s+"
+        rf"(?P<room>{room_token})\s+"
+        r"(?P<instructor>.+?)\s+"
+        r"(?P<start>\d{2}/\d{2}/\d{4})\s*-\s*(?P<end>\d{2}/\d{2}/\d{4})"
+    )
+
+    partial_pattern = re.compile(
+        rf"(?P<days>{day_token})\s+(?P<time>{time_token})\s+"
+        rf"(?P<room>{room_token})\s+"
         r"(?P<instructor>.+?)\s+"
         r"(?P<start>\d{2}/\d{2}/\d{4})\s*-\s*(?P<end>\d{2}/\d{2}/\d{4})"
     )
@@ -109,14 +126,75 @@ def parse_schedule_text(text):
             continue
 
         course_code, course_name = header_match.groups()
+        seen = set()
+        contexts = []
 
         for m in pattern.finditer(block):
+            section = m.group("section")
+            component = m.group("component")
+            ctx_key = (m.start(), section, component)
+            contexts.append(ctx_key)
+
+            key = (
+                course_code,
+                section,
+                component,
+                m.group("days"),
+                m.group("time"),
+                m.group("room").strip(),
+                m.group("start"),
+                m.group("end"),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+
             entries.append({
                 "term": term,
                 "course_code": course_code,
                 "course_name": course_name.strip(),
-                "section": m.group("section"),
-                "component": m.group("component"),
+                "section": section,
+                "component": component,
+                "days": m.group("days"),
+                "time": m.group("time"),
+                "room": m.group("room").strip(),
+                "instructor": m.group("instructor").strip(),
+                "start_date": datetime.strptime(m.group("start"), "%m/%d/%Y").date(),
+                "end_date": datetime.strptime(m.group("end"), "%m/%d/%Y").date(),
+            })
+
+        contexts.sort()
+
+        for m in partial_pattern.finditer(block):
+            context = None
+            for ctx in reversed(contexts):
+                if ctx[0] <= m.start():
+                    context = ctx
+                    break
+            if not context:
+                continue
+
+            _, section, component = context
+            key = (
+                course_code,
+                section,
+                component,
+                m.group("days"),
+                m.group("time"),
+                m.group("room").strip(),
+                m.group("start"),
+                m.group("end"),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+
+            entries.append({
+                "term": term,
+                "course_code": course_code,
+                "course_name": course_name.strip(),
+                "section": section,
+                "component": component,
                 "days": m.group("days"),
                 "time": m.group("time"),
                 "room": m.group("room").strip(),
@@ -205,6 +283,7 @@ def main():
             return
         with open(args.file, "r") as f:
             entries = parse_schedule_text(f.read())
+        clear_schedule_table(conn)
         insert_schedule_entries(conn, entries)
 
     conn.close()

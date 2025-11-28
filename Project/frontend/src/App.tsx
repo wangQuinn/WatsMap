@@ -47,6 +47,9 @@ export default function App() {
   const [date, setDate] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [scheduleText, setScheduleText] = useState<string>("");
+  const [importing, setImporting] = useState<boolean>(false);
+  const [successMessage, setSuccessMessage] = useState<string>("");
 
   /* ---------- Load Buildings ---------- */
   useEffect(() => {
@@ -89,6 +92,7 @@ export default function App() {
     }
 
     setError("");
+    setSuccessMessage("");
     setLoading(true);
 
     try {
@@ -103,6 +107,7 @@ export default function App() {
       }
       setPathSegments([]);
       setScheduleLegs([]);
+      setSuccessMessage("");
     } finally {
       setLoading(false);
     }
@@ -115,6 +120,7 @@ export default function App() {
     }
 
     setError("");
+    setSuccessMessage("");
     setLoading(true);
 
     try {
@@ -149,8 +155,47 @@ export default function App() {
       }
       setPathSegments([]);
       setScheduleLegs([]);
+      setSuccessMessage("");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const importSchedule = async () => {
+    if (!scheduleText.trim()) {
+      setError("Paste your schedule text before importing.");
+      return;
+    }
+
+    setError("");
+    setSuccessMessage("");
+    setImporting(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/schedule/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: scheduleText }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to import schedule");
+      }
+
+      const data = await response.json();
+      setSuccessMessage(`Imported ${data.imported} entries.`);
+      setScheduleText("");
+      setScheduleLegs([]);
+      setPathSegments([]);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(String(err));
+      }
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -321,6 +366,46 @@ export default function App() {
           </p>
         </div>
 
+        <hr style={{ margin: "25px 0" }} />
+
+        <div>
+          <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>Paste Schedule</h2>
+          <textarea
+            value={scheduleText}
+            onChange={(e) => setScheduleText(e.target.value)}
+            placeholder="Paste the Quest schedule export here"
+            rows={8}
+            style={{
+              width: "100%",
+              padding: "10px",
+              fontSize: "14px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              resize: "vertical",
+            }}
+          />
+          <button
+            onClick={importSchedule}
+            disabled={importing}
+            style={{
+              width: "100%",
+              marginTop: "10px",
+              padding: "10px",
+              backgroundColor: "#388E3C",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              fontSize: "16px",
+              cursor: importing ? "not-allowed" : "pointer",
+            }}
+          >
+            {importing ? "Importing..." : "Import Schedule"}
+          </button>
+          <p style={{ fontSize: "12px", color: "#555", marginTop: "6px" }}>
+            Imports directly into the ScheduleData table used by the daily route view.
+          </p>
+        </div>
+
         {/* Errors */}
         {error && (
           <div
@@ -334,6 +419,21 @@ export default function App() {
             }}
           >
             {error}
+          </div>
+        )}
+
+        {successMessage && (
+          <div
+            style={{
+              marginTop: "20px",
+              padding: "10px",
+              backgroundColor: "#E8F5E9",
+              border: "1px solid #66BB6A",
+              borderRadius: "4px",
+              color: "#2E7D32",
+            }}
+          >
+            {successMessage}
           </div>
         )}
 
