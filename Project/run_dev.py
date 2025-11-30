@@ -17,6 +17,19 @@ import sys
 import time
 from pathlib import Path
 
+def load_dotenv(dotenv_path: Path) -> None:
+    if not dotenv_path.exists():
+        return
+
+    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
 ROOT = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT / "frontend"
 BACKEND_CMD = [sys.executable, "src/shortestPath.py"]
@@ -24,6 +37,8 @@ NPM_BIN = shutil.which("npm.cmd" if os.name == "nt" else "npm")
 
 
 def main() -> int:
+    load_dotenv(ROOT / ".env")
+
     if NPM_BIN is None:
         print("npm is required but was not found in PATH.", file=sys.stderr)
         return 1

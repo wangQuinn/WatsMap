@@ -8,7 +8,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5000/api";
 const PATH_COLORS = ["#4CAF50", "#FF9800", "#03A9F4", "#9C27B0", "#F44336", "#009688"];
 
 /* interface typing*/

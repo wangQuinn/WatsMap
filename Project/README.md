@@ -1,58 +1,40 @@
-# Project Team 29 Campus Pathfinder
+Campus Pathfinder – Quick Setup (Team 29)
 
-This repository bundles two pieces that now run together:
+This project runs a Flask backend and a React map so you can paste your
+Quest schedule and see walking routes between classes.
 
-- Flask backend (`src/shortestPath.py`) – serves building data, pathfinding, and class-travel endpoints.
-- React frontend (`frontend/`) – interactive map that consumes the API.
+1.  Install the basics
 
-## Prerequisites
+-   Python 3.10+
+-   Node 18+
+-   Access to a MySQL database (or an SSH tunnel)
 
-- Python 3.10+ with `pip install -r requirements.txt` (or install `flask`, `flask-cors`, `pymysql`).
-- Node 18+ with npm available on your `PATH`.
-- `schedule_importer.py` credentials saved via the login command (see below).
+3.  Set up your environment file cp .env.example .env Update: 
+.env.example is an example of what your env file should look like!! if you can't connect, make sure it's pointing in the right direction. 
 
-## Importing Your Schedule
+-   SCHEDULE_DB_HOST, SCHEDULE_DB_PORT, SCHEDULE_DB_NAME → your MySQL
+    info
+-   VITE_API_BASE → usually http://localhost:5000/api
 
-1. Save the Quest export text to `src/schedule.txt` (or any path).
-2. Log in so credentials are stored in `~/.schedule_session`:
-   ```bash
-   python src/schedule_importer.py login --host <mysql-host> --port <port> --database SE101_Team_29
-   ```
-3. Import the classes:
-   ```bash
-   python src/schedule_importer.py import -f src/schedule.txt
-   ```
+4.  Import your Quest schedule Option A – CLI: python
+    src/schedule_importer.py login –host –port –database python
+    src/schedule_importer.py import -f src/schedule.txt
+    ^only if the one on the website doesn't work for some reason. 
 
-The importer creates/updates the `ScheduleData` table in MySQL. The Flask server reads directly from the same credentials.
+Option B – Web app: Start the project, paste your schedule, click Import
+Schedule.
 
-## Running Backend + Frontend Together
+5.  Run the app python run_dev.py from Project folder. Open http://localhost:5173 Ctrl+C
+    stops everything.
 
-Use the cross-platform helper at the repo root:
+6.  How to use it
 
-```bash
-python run_dev.py
-```
+-   Select two buildings → Find Path
+-   Pick a date → Load Day’s Route
+-   Paste a new schedule when needed
 
-The script launches the Flask server (port 5000) and `npm run dev` (frontend Vite dev server). Stop with `Ctrl+C`; both child processes terminate automatically.
+Quick fixes - DB errors: check .env - Missing schedule: re-import your
+Quest export - Frontend can’t reach backend: confirm VITE_API_BASE
 
-> Tip: you can also paste the Quest export directly in the web UI (left sidebar) and click **Import Schedule**. The site posts to the same importer endpoint added to the backend.
-
-## Manual Commands (if you prefer separate terminals)
-
-```bash
-# Backend
-python src/shortestPath.py
-
-# Frontend
-cd frontend
-npm install  # first time only
-npm run dev
-```
-
-## API Endpoints Snapshot
-
-- `GET /api/buildings` – list of building codes, names, coordinates.
-- `POST /api/path` – shortest path between two building codes (`{"from": "MC", "to": "RCH"}`).
-- `GET /api/schedule/travel?date=YYYY-MM-DD` – ordered legs between the buildings scheduled on that date.
-
-The React app now offers a date picker to draw your daily route and individual building-to-building lookups.
+API endpoints GET /api/buildings POST /api/path GET
+/api/schedule/travel?date=YYYY-MM-DD POST /api/schedule/import
