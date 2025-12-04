@@ -7,7 +7,7 @@ import LandingPage from "./LandingPage";
 import AuthPage from "./AuthPage";
 import Onboarding from "./Onboarding";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5001/api";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5000/api";
 
 interface PathPoint {
   lat: number;

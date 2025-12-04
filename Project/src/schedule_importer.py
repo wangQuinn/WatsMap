@@ -15,6 +15,15 @@ DEFAULT_HOST = os.getenv("SCHEDULE_DB_HOST", "127.0.0.1")
 DEFAULT_PORT = int(os.getenv("SCHEDULE_DB_PORT", "3307"))
 DEFAULT_DB = os.getenv("SCHEDULE_DB_NAME", "SE101_Team_29")
 
+
+def parse_quest_date(value: str):
+    for fmt in ("%m/%d/%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"time data '{value}' does not match expected Quest formats")
+
 ################################################################################
 # DB connection (ONLY used for import)
 ################################################################################
@@ -159,8 +168,8 @@ def parse_schedule_text(text):
                 "time": m.group("time"),
                 "room": m.group("room").strip(),
                 "instructor": m.group("instructor").strip(),
-                "start_date": datetime.strptime(m.group("start"), "%m/%d/%Y").date(),
-                "end_date": datetime.strptime(m.group("end"), "%m/%d/%Y").date(),
+                "start_date": parse_quest_date(m.group("start")),
+                "end_date": parse_quest_date(m.group("end")),
             })
 
         contexts.sort()
@@ -199,8 +208,8 @@ def parse_schedule_text(text):
                 "time": m.group("time"),
                 "room": m.group("room").strip(),
                 "instructor": m.group("instructor").strip(),
-                "start_date": datetime.strptime(m.group("start"), "%m/%d/%Y").date(),
-                "end_date": datetime.strptime(m.group("end"), "%m/%d/%Y").date(),
+                "start_date": parse_quest_date(m.group("start")),
+                "end_date": parse_quest_date(m.group("end")),
             })
 
     print(f"Parsed term: {term}")
