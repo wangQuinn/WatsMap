@@ -589,4 +589,17 @@ function App() {
   );
 }
 
+function App() {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/map" element={<MapView />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+      </Routes>
+    </Router>
+  );
+}
+
 export default App;
