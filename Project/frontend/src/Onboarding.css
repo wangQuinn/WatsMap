@@ -4,16 +4,9 @@
 
 .onboarding-page {
   min-height: 100vh;
-  background: linear-gradient(
-    135deg,
-    #667eea 0%,
-    #764ba2 25%,
-    #f093fb 50%,
-    #4facfe 75%,
-    #00f2fe 100%
-  );
-  background-size: 400% 400%;
-  animation: gradientShift 15s ease infinite;
+  background: radial-gradient(circle at 20% 20%, rgba(102, 126, 234, 0.26), transparent 30%),
+    radial-gradient(circle at 80% 0%, rgba(236, 72, 153, 0.2), transparent 24%),
+    #eef1ff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -156,12 +149,12 @@
   text-align: left;
   position: relative;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.1);
+  background: #ffffffe1;
   backdrop-filter: blur(10px);
-  border-radius: 24px;
+  border-radius: 20px;
   padding: 3.5rem 3rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
 }
 
 /* Fade-in animations */
@@ -196,15 +189,14 @@
 .onboarding-title {
   font-size: 2.4rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #0f172a;
   margin: 0 0 0.5rem 0;
   letter-spacing: -0.01em;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
 }
 
 .onboarding-subtitle {
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: #64748b;
   margin: 0 0 2.5rem 0;
 }
 
@@ -225,7 +217,7 @@
   flex: 1 1 0;
   height: 100%;
   min-width: 0;
-  color: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
 }
 
 .onboarding-step-3 {
@@ -240,17 +232,13 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.3),
-    rgba(255, 255, 255, 0.1)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(236, 72, 153, 0.18));
+  border: 1px solid rgba(102, 126, 234, 0.25);
+  color: #0f172a;
   font-weight: 700;
   font-size: 1.25rem;
   margin-bottom: 0.75rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.18);
 }
 
 .step-title {
@@ -279,8 +267,8 @@
       transparent 50%
     ),
     rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -306,43 +294,50 @@
 
 .ical-label {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: #64748b;
 }
 
 .ical-input {
   width: 100%;
-  height: 54px;
+  min-height: 120px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(10, 10, 25, 0.6);
-  padding: 0.75rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  background: #f2f4fb;
+  padding: 0.85rem 0.95rem;
   font-size: 0.95rem;
-  color: #ffffff;
+  color: #0f172a;
   outline: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  resize: vertical;
+  line-height: 1.5;
 }
 
 .ical-input::placeholder {
-  color: rgba(255, 255, 255, 0.55);
+  color: #94a3b8;
 }
 
 .ical-input:focus {
-  border-color: #ffc107;
-  box-shadow: 0 0 0 1px rgba(255, 193, 7, 0.7),
-    0 10px 28px rgba(0, 0, 0, 0.6);
+  border-color: rgba(102, 126, 234, 0.5);
+  box-shadow: 0 0 0 1px rgba(102, 126, 234, 0.35),
+    0 10px 28px rgba(102, 126, 234, 0.1);
 }
 
 .error-text {
   font-size: 0.85rem;
-  color: #ffe082;
+  color: #b91c1c;
+}
+
+.success-text {
+  font-size: 0.9rem;
+  color: #0f9d58;
 }
 
 /* Reuse CTA styling but slightly smaller */
 .cta-button {
   display: inline-block;
   padding: 1.1rem 2.4rem;
-  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-  color: #1a1a1a;
+  background: linear-gradient(135deg, #667eea 0%, #ec4899 100%);
+  color: #ffffff;
   text-decoration: none;
   font-size: 1.02rem;
   font-weight: 700;
@@ -350,7 +345,7 @@
   transition: all 0.3s ease;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 25px rgba(255, 193, 7, 0.4);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
   position: relative;
   overflow: hidden;
 }
@@ -377,7 +372,7 @@
 
 .cta-button:hover {
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 35px rgba(255, 193, 7, 0.6);
+  box-shadow: 0 12px 35px rgba(102, 126, 234, 0.25);
 }
 
 .cta-button-small {

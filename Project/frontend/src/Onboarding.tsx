@@ -4,6 +4,8 @@ import step2Img from "./assets/Onboarding two.png";
 import { useNavigate } from "react-router-dom";
 import "./Onboarding.css";
 
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5001/api";
+
 type OnboardingProps = {
   onSubmitICal?: (url: string) => void; // optional callback for when they hit Continue
 };
@@ -11,7 +13,10 @@ type OnboardingProps = {
 const Onboarding: FC<OnboardingProps> = ({ onSubmitICal }) => {
   const [icalUrl, setIcalUrl] = useState("");
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const scheduleCacheKey = "uwayScheduleText";
 
   useEffect(() => {
     document.body.classList.add("onboarding-theme");
@@ -20,7 +25,7 @@ const Onboarding: FC<OnboardingProps> = ({ onSubmitICal }) => {
     };
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!icalUrl.trim()) {
@@ -29,14 +34,39 @@ const Onboarding: FC<OnboardingProps> = ({ onSubmitICal }) => {
     }
 
     setError("");
+    setStatus("");
+    setSubmitting(true);
 
-    if (onSubmitICal) {
-      onSubmitICal(icalUrl.trim());
+    try {
+      if (onSubmitICal) {
+        onSubmitICal(icalUrl.trim());
+      }
+
+      try {
+        localStorage.setItem(scheduleCacheKey, icalUrl.trim());
+      } catch {
+        /* ignore cache errors */
+      }
+
+      const response = await fetch(`${API_BASE}/schedule/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: icalUrl.trim() }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to import schedule");
+      }
+
+      setStatus("Schedule imported — loading your map.");
+      navigate("/map");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      setError(message);
+    } finally {
+      setSubmitting(false);
     }
-    
-    navigate("/map");
-
-    // you can also add any extra behaviour here (e.g. navigate to map page)
   };
 
   return (
@@ -98,18 +128,19 @@ const Onboarding: FC<OnboardingProps> = ({ onSubmitICal }) => {
               <label className="ical-label" htmlFor="ical-url">
                 Class schedule
               </label>
-              <input
+              <textarea
                 id="ical-url"
-                type="text"
                 className="ical-input"
                 placeholder="Paste your copied schedule text here"
                 value={icalUrl}
                 onChange={(e) => setIcalUrl(e.target.value)}
+                rows={6}
               />
               {error && <p className="error-text">{error}</p>}
+              {status && <p className="success-text">{status}</p>}
 
               <button type="submit" className="cta-button cta-button-small">
-                Continue
+                {submitting ? "Importing..." : "Continue"}
               </button>
             </form>
           </article>

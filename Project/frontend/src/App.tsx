@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
+import LandingPage from "./LandingPage";
+import AuthPage from "./AuthPage";
+import Onboarding from "./Onboarding";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5001/api";
 
@@ -45,7 +49,7 @@ const FALLBACK_BUILDINGS: Building[] = [
   { code: "ML", name: "Modern Languages" },
 ];
 
-function App() {
+function MapPage() {
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [dayOffset, setDayOffset] = useState(0);
   const [scheduleLegs, setScheduleLegs] = useState<ClassSegment[]>([]);
@@ -61,6 +65,8 @@ function App() {
   const [customPath, setCustomPath] = useState<PathData | null>(null);
   const [customLoading, setCustomLoading] = useState(false);
   const [customError, setCustomError] = useState("");
+  const [retryingImport, setRetryingImport] = useState(false);
+  const scheduleCacheKey = "uwayScheduleText";
 
   const formatDate = (date: Date) => {
     return date.toISOString().split("T")[0];
@@ -160,6 +166,10 @@ function App() {
     setCustomPath(null);
     setCustomError("");
   }, [customFrom, customTo]);
+
+  useEffect(() => {
+    setRetryingImport(false);
+  }, [currentDate, dayOffset]);
 
   const loadFakeScheduleWithPaths = async () => {
     setLoading(true);
@@ -262,11 +272,28 @@ function App() {
 
       setScheduleLegs(segmentsWithPaths);
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(String(err));
+      const message = err instanceof Error ? err.message : String(err);
+      if (!retryingImport) {
+        const cached = localStorage.getItem(scheduleCacheKey);
+        if (cached) {
+          try {
+            setRetryingImport(true);
+            const importResponse = await fetch(`${API_BASE}/schedule/import`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: cached }),
+            });
+            if (importResponse.ok) {
+              await loadScheduleForDate(date);
+              return;
+            }
+          } catch (importErr) {
+            console.error("Auto-import failed:", importErr);
+          }
+        }
       }
+
+      setError(message);
       setScheduleLegs([]);
     } finally {
       setLoading(false);
@@ -591,14 +618,14 @@ function App() {
 
 function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/map" element={<MapView />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/map" element={<MapPage />} />
       </Routes>
-    </Router>
+    </BrowserRouter>
   );
 }
 

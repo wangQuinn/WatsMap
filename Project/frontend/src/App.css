@@ -1,11 +1,11 @@
 /* Light, minimal styling aligned with previous palette */
 :root {
-  --bg: #f7f8fc;
+  --bg: #eef1ff;
   --panel: #ffffff;
-  --panel-soft: #f2f4fb;
+  --panel-soft: #f4f6ff;
   --text: #0f172a;
   --muted: #64748b;
-  --line: #e5e7eb;
+  --line: #e0e7ff;
   --accent: #667eea;
   --accent-2: #ec4899;
 }
@@ -18,8 +18,8 @@
   display: flex;
   height: 100vh;
   width: 100%;
-  background: radial-gradient(circle at 20% 20%, rgba(102, 126, 234, 0.16), transparent 30%),
-    radial-gradient(circle at 80% 0%, rgba(236, 72, 153, 0.12), transparent 25%),
+  background: radial-gradient(circle at 20% 20%, rgba(102, 126, 234, 0.24), transparent 28%),
+    radial-gradient(circle at 80% 0%, rgba(236, 72, 153, 0.2), transparent 22%),
     var(--bg);
   color: var(--text);
   overflow: hidden;
@@ -345,6 +345,97 @@
   border: 1px dashed var(--line);
   padding: 0.55rem 0.65rem;
   border-radius: 10px;
+}
+
+.page-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  background: radial-gradient(circle at 20% 20%, rgba(102, 126, 234, 0.16), transparent 30%),
+    radial-gradient(circle at 80% 0%, rgba(236, 72, 153, 0.12), transparent 25%),
+    var(--bg);
+}
+
+.page-card {
+  max-width: 720px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.08);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(102, 126, 234, 0.12);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  border: 1px solid rgba(102, 126, 234, 0.25);
+  margin-bottom: 0.9rem;
+}
+
+.page-title {
+  margin: 0 0 0.4rem 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.page-subtext {
+  margin: 0 0 1.4rem 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.page-aside {
+  margin-top: 1.5rem;
+  background: var(--panel-soft);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.page-aside-title {
+  font-weight: 800;
+  margin-bottom: 0.6rem;
+}
+
+.page-aside ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--muted);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.auth-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.onboarding-steps {
+  margin: 0 0 1rem 1.1rem;
+  color: var(--text);
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.wide {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .page-card {
+    padding: 24px 20px;
+  }
 }
 
 .schedule-container {
