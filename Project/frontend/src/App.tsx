@@ -45,96 +45,6 @@ const FALLBACK_BUILDINGS: Building[] = [
   { code: "ML", name: "Modern Languages" },
 ];
 
-// Fake schedules for different days (without pathData - will fetch from backend)
-const getFakeSchedule = (dayOffset: number): ClassSegment[] => {
-  const schedules: { [key: number]: ClassSegment[] } = {
-    // Monday schedule
-    1: [
-      {
-        className: "CS 241",
-        fullName: "Foundations of Sequential Programs",
-        from: "MC",
-        to: "MC",
-        location: "MC 2065",
-        time: "8:30 AM - 9:50 AM",
-      },
-      {
-        className: "MATH 239",
-        fullName: "Introduction to Combinatorics",
-        from: "MC",
-        to: "DC",
-        location: "DC 1350",
-        time: "10:00 AM - 11:20 AM",
-      },
-      {
-        className: "ECE 222",
-        fullName: "Digital Computers",
-        from: "DC",
-        to: "E5",
-        location: "E5 6004",
-        time: "11:30 AM - 12:50 PM",
-      },
-      {
-        className: "CS 246",
-        fullName: "Object-Oriented Software Development",
-        from: "E5",
-        to: "E7",
-        location: "E7 5343",
-        time: "1:00 PM - 2:20 PM",
-      },
-    ],
-    // Tuesday schedule
-    2: [
-      {
-        className: "MATH 239",
-        fullName: "Introduction to Combinatorics",
-        from: "DC",
-        to: "DC",
-        location: "DC 1350",
-        time: "10:00 AM - 11:20 AM",
-      },
-      {
-        className: "CS 246",
-        fullName: "Object-Oriented Software Development",
-        from: "DC",
-        to: "E7",
-        location: "E7 5343",
-        time: "1:00 PM - 2:20 PM",
-      },
-    ],
-    // Wednesday schedule
-    3: [
-      {
-        className: "CS 241",
-        fullName: "Foundations of Sequential Programs",
-        from: "MC",
-        to: "MC",
-        location: "MC 2065",
-        time: "8:30 AM - 9:50 AM",
-      },
-      {
-        className: "ECE 222",
-        fullName: "Digital Computers",
-        from: "MC",
-        to: "E5",
-        location: "E5 6004",
-        time: "11:30 AM - 12:50 PM",
-      },
-      {
-        className: "STAT 231",
-        fullName: "Statistics",
-        from: "E5",
-        to: "RCH",
-        location: "RCH 301",
-        time: "2:30 PM - 3:50 PM",
-      },
-    ],
-  };
-
-  const dayOfWeek = new Date(new Date().setDate(new Date().getDate() + dayOffset)).getDay();
-  return schedules[dayOfWeek] || [];
-};
-
 function App() {
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [dayOffset, setDayOffset] = useState(0);
@@ -205,11 +115,7 @@ function App() {
   };
 
   useEffect(() => {
-    // Use fake data for testing - load schedule and fetch paths
-    loadFakeScheduleWithPaths();
-
-    // Uncomment below to use real API
-    // loadScheduleForDate(currentDate);
+    loadScheduleForDate(currentDate);
   }, [currentDate, dayOffset]);
 
   useEffect(() => {
