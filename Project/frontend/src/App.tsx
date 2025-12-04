@@ -171,41 +171,6 @@ function MapPage() {
     setRetryingImport(false);
   }, [currentDate, dayOffset]);
 
-  const loadFakeScheduleWithPaths = async () => {
-    setLoading(true);
-    const fakeSchedule = getFakeSchedule(dayOffset);
-
-    // Fetch real paths from backend for each leg
-    const segmentsWithRealPaths: ClassSegment[] = [];
-    for (const classItem of fakeSchedule) {
-      try {
-        const pathResponse = await fetch(`${API_BASE}/path`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from: classItem.from, to: classItem.to }),
-        });
-
-        if (pathResponse.ok) {
-          const pathData = await pathResponse.json();
-          segmentsWithRealPaths.push({
-            ...classItem,
-            pathData,
-          });
-        } else {
-          // Fallback to fake data if backend fails
-          segmentsWithRealPaths.push(classItem);
-        }
-      } catch (err) {
-        console.error("Error fetching path:", err);
-        // Fallback to fake data if backend fails
-        segmentsWithRealPaths.push(classItem);
-      }
-    }
-
-    setScheduleLegs(segmentsWithRealPaths);
-    setLoading(false);
-  };
-
   const loadScheduleForDate = async (date: Date) => {
     setLoading(true);
     setError("");
