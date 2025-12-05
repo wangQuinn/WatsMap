@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
-import LandingPage from "./LandingPage";
-import AuthPage from "./AuthPage";
 import Onboarding from "./Onboarding";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5000/api";
@@ -25,10 +23,12 @@ interface PathData {
 interface ClassSegment {
   className: string;
   fullName: string;
-  from: string;
-  to: string;
+  from?: string | null;
+  to?: string | null;
+  previousLocation?: string | null;
   location: string;
   time: string;
+  component?: string;
   pathData?: PathData;
 }
 
@@ -191,9 +191,24 @@ function MapPage() {
         return;
       }
 
-      // Fetch path data for each leg from backend
       const segmentsWithPaths: ClassSegment[] = [];
       for (const leg of legs) {
+        const baseSegment: ClassSegment = {
+          className: leg.className || "Class",
+          fullName: leg.fullName || leg.className || "Class",
+          from: leg.from ?? null,
+          to: leg.to ?? null,
+          previousLocation: leg.previousLocation ?? null,
+          location: leg.location || `${leg.to ?? leg.from ?? ""}`,
+          time: leg.time || "",
+          component: leg.component || undefined,
+        };
+
+        if (!leg.from || !leg.to) {
+          segmentsWithPaths.push(baseSegment);
+          continue;
+        }
+
         try {
           const pathResponse = await fetch(`${API_BASE}/path`, {
             method: "POST",
@@ -203,35 +218,13 @@ function MapPage() {
 
           if (pathResponse.ok) {
             const pathData = await pathResponse.json();
-            segmentsWithPaths.push({
-              className: leg.className || "Class",
-              fullName: leg.fullName || leg.className || "Class",
-              from: leg.from,
-              to: leg.to,
-              location: leg.location || `${leg.to}`,
-              time: leg.time || "",
-              pathData,
-            });
+            segmentsWithPaths.push({ ...baseSegment, pathData });
           } else {
-            segmentsWithPaths.push({
-              className: leg.className || "Class",
-              fullName: leg.fullName || leg.className || "Class",
-              from: leg.from,
-              to: leg.to,
-              location: leg.location || `${leg.to}`,
-              time: leg.time || "",
-            });
+            segmentsWithPaths.push(baseSegment);
           }
         } catch (err) {
           console.error("Error fetching path for leg:", err);
-          segmentsWithPaths.push({
-            className: leg.className || "Class",
-            fullName: leg.fullName || leg.className || "Class",
-            from: leg.from,
-            to: leg.to,
-            location: leg.location || `${leg.to}`,
-            time: leg.time || "",
-          });
+          segmentsWithPaths.push(baseSegment);
         }
       }
 
@@ -313,15 +306,27 @@ function MapPage() {
   const selectedDistance = selectedLeg?.pathData?.distance_formatted ?? "–";
   const totalDistance = scheduleLegs.reduce((sum, leg) => sum + (leg.pathData?.distance ?? 0), 0);
   const activePath = activeView === "quick" ? customPath : selectedPath;
+  const scheduleRouteLabel = selectedLeg
+    ? selectedLeg.to
+      ? selectedLeg.from
+        ? `${selectedLeg.from} → ${selectedLeg.to}`
+        : `${selectedLeg.to} (first class)`
+      : null
+    : null;
+
   const activeRouteLabel =
     activeView === "quick"
       ? customPath
         ? `${customPath.from.code} → ${customPath.to.code}`
         : `${customFrom} → ${customTo}`
-      : selectedLeg
-        ? `${selectedLeg.from} → ${selectedLeg.to}`
-        : null;
-  const activeDistance = activeView === "quick" ? customPath?.distance_formatted ?? "–" : selectedDistance;
+      : scheduleRouteLabel;
+
+  const activeDistance =
+    activeView === "quick"
+      ? customPath?.distance_formatted ?? "–"
+      : selectedLeg?.from && selectedLeg?.to
+        ? selectedDistance
+        : "—";
   const isToday = dayOffset === 0;
 
   return (
@@ -347,7 +352,11 @@ function MapPage() {
                   {activeView === "quick"
                     ? `${customFrom} → ${customTo}`
                     : selectedLeg
-                      ? `${selectedLeg.from} → ${selectedLeg.to}`
+                      ? selectedLeg.from && selectedLeg.to
+                        ? `${selectedLeg.from} → ${selectedLeg.to}`
+                        : selectedLeg.to
+                          ? `${selectedLeg.to} (first class)`
+                          : "Tap a class"
                       : "Tap a class"}
                 </span>
                 <span className="stat-hint">{activeView === "quick" ? "set any two buildings" : "visualize your next walk"}</span>
@@ -478,7 +487,12 @@ function MapPage() {
                     >
                       <div className="class-number">{index + 1}</div>
                       <div className="class-details">
-                        <div className="class-name">{classItem.className}</div>
+                        <div className="class-title-row">
+                          <div className="class-name">{classItem.className}</div>
+                          {classItem.component && (
+                            <span className="class-component">{classItem.component}</span>
+                          )}
+                        </div>
                         <div className="class-fullname">{classItem.fullName}</div>
                         <div className="class-info-row">
                           <svg className="class-icon time" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -493,12 +507,18 @@ function MapPage() {
                           </svg>
                           <span>{classItem.location}</span>
                         </div>
-                        {index > 0 && selectedClassIndex === index && classItem.pathData && (
+                        {selectedClassIndex === index && (
                           <div className="class-route-info">
                             <svg className="class-route-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                             </svg>
-                            <span>Route from {scheduleLegs[index - 1].from}</span>
+                            <span>
+                              {classItem.from && classItem.to
+                                ? `Route from ${classItem.from} to ${classItem.to}`
+                                : !classItem.from
+                                  ? "No prior class — start of day"
+                                  : `No next class — finish at ${classItem.location}`}
+                            </span>
                           </div>
                         )}
                       </div>
@@ -585,10 +605,10 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/" element={<Onboarding />} />
+        <Route path="/onboarding" element={<Navigate to="/" replace />} />
         <Route path="/map" element={<MapPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

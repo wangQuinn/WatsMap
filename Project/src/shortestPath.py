@@ -6,8 +6,6 @@ Finds shortest paths between buildings using Dijkstra's algorithm
 
 import json
 import math
-import sys
-import os
 from datetime import datetime, date
 from pathlib import Path
 
@@ -15,22 +13,17 @@ import heapq
 from typing import Dict, List, Tuple, Optional
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-import pymysql
 
 from schedule_importer import (
     parse_schedule_text,
-    insert_schedule_entries,
-    create_table_if_not_exists,
-    clear_schedule_table,
+    save_schedule_entries,
+    load_schedule_entries,
+    persist_raw_schedule,
 )
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend communication
 
-SESSION_FILE = os.path.join(os.path.expanduser("~"), ".schedule_session")
-DEFAULT_DB_HOST = os.getenv("SCHEDULE_DB_HOST", "127.0.0.1")
-DEFAULT_DB_PORT = int(os.getenv("SCHEDULE_DB_PORT", "3307"))
-DEFAULT_DB_NAME = os.getenv("SCHEDULE_DB_NAME", "SE101_Team_29")
 BASE_DIR = Path(__file__).resolve().parent
 
 # Load data at startup
@@ -39,38 +32,6 @@ with open(BASE_DIR / 'geoJson' / 'buildings.json', 'r') as f:
 
 with open(BASE_DIR / 'geoJson' / 'paths.json', 'r') as f:
     paths_json = json.load(f)
-#this is for the command line command for debugging.,..
-def cli_find_path(from_code: str, to_code: str):
-    from_code = from_code.upper()
-    to_code = to_code.upper()
-
-    if from_code not in building_map:
-        print(f"Unknown building code: {from_code}")
-        return
-    if to_code not in building_map:
-        print(f"Unknown building code: {to_code}")
-        return
-
-    start = building_map[from_code]
-    end = building_map[to_code]
-
-    start_id = nearest_node(nodes_by_id, start['lng'], start['lat'])
-    end_id = nearest_node(nodes_by_id, end['lng'], end['lat'])
-
-    dist, prev = dijkstra(edges, start_id)
-
-    if dist[end_id] == float('inf'):
-        print(f"No path found between {from_code} and {to_code}")
-        return
-
-    node_path = reconstruct_path(prev, end_id)
-    coords = [(nodes_by_id[n]['lat'], nodes_by_id[n]['lng']) for n in node_path]
-
-    print(f"\nShortest path from {from_code} → {to_code}")
-    print(f"Distance: {format_distance(dist[end_id])}")
-    print("Node sequence:")
-    for c in coords:
-        print(f"  {c[0]:.6f}, {c[1]:.6f}")
 
 def haversine(a: Dict, b: Dict) -> float:
     """Calculate accurate distance between two points on a sphere (in meters)"""
@@ -182,40 +143,6 @@ def format_distance(meters: float) -> str:
     if meters >= 1000:
         return f"{meters/1000:.2f} km"
     return f"{int(round(meters))} m"
-
-
-def load_session() -> Optional[Dict]:
-    if os.path.exists(SESSION_FILE):
-        with open(SESSION_FILE, 'r') as f:
-            return json.load(f)
-    return None
-
-
-def db_connect():
-    session = load_session()
-    if not session:
-        raise Exception("Not logged in. Run schedule_importer login first.")
-
-    user = session.get('user')
-    password = session.get('password')
-    if not user or not password:
-        raise Exception("Session missing credentials. Run schedule_importer login again.")
-
-    host = os.getenv('SCHEDULE_DB_HOST', session.get('host', DEFAULT_DB_HOST))
-    port_env = os.getenv('SCHEDULE_DB_PORT')
-    port = int(port_env) if port_env else int(session.get('port', DEFAULT_DB_PORT))
-    database = os.getenv('SCHEDULE_DB_NAME', session.get('database', DEFAULT_DB_NAME))
-
-    return pymysql.connect(
-        host=host,
-        port=port,
-        user=user,
-        password=password,
-        database=database,
-        cursorclass=pymysql.cursors.DictCursor
-    )
-
-
 def extract_building(room: Optional[str]) -> str:
     return room.split()[0] if room else "UNKNOWN"
 
@@ -265,30 +192,76 @@ def get_buildings():
     })
 
 
+def parse_start_time(time_range: Optional[str]) -> datetime:
+    if not time_range:
+        return datetime.min
+    start_str = time_range.split('-', 1)[0].strip()
+    for fmt in ("%I:%M %p", "%H:%M"):
+        try:
+            return datetime.strptime(start_str, fmt)
+        except ValueError:
+            continue
+    return datetime.min
+
+
 def fetch_schedule_for_date(date_obj: date) -> List[Dict]:
-    conn = db_connect()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT room, time
-                FROM ScheduleData
-                WHERE %s BETWEEN start_date AND end_date
-                AND days LIKE %s
-                ORDER BY time
-                """,
-                (date_obj, f"%{weekday_letter(date_obj)}%")
-            )
-            return cursor.fetchall()
-    finally:
-        conn.close()
+    entries = load_schedule_entries()
+    weekday = weekday_letter(date_obj)
+    matches: List[Dict] = []
+
+    for entry in entries:
+        try:
+            start_date = datetime.strptime(entry.get('start_date', ''), '%Y-%m-%d').date()
+            end_date = datetime.strptime(entry.get('end_date', ''), '%Y-%m-%d').date()
+        except (TypeError, ValueError):
+            continue
+
+        if weekday not in (entry.get('days') or ''):
+            continue
+
+        if start_date <= date_obj <= end_date:
+            matches.append(entry)
+
+    matches.sort(key=lambda row: parse_start_time(row.get('time')))
+
+    print(f"[schedule] {date_obj.isoformat()} -> {len(matches)} entries")
+    for item in matches:
+        print(
+            "  -",
+            item.get('course_code'),
+            item.get('component'),
+            item.get('days'),
+            item.get('time'),
+            item.get('room'),
+            f"({item.get('start_date')} to {item.get('end_date')})",
+        )
+
+    buildings = [extract_building(entry.get('room')) for entry in matches]
+    if len(buildings) > 1:
+        print("  Travel sequence:")
+        for idx in range(len(buildings) - 1):
+            print(f"    {buildings[idx]} -> {buildings[idx + 1]}")
+    else:
+        print("  Travel sequence: <none>")
+
+    return matches
 
 
 def build_travel_response(rows: List[Dict]) -> List[Dict]:
     buildings = [extract_building(row.get('room')) for row in rows]
-    travel = []
-    for i in range(len(buildings) - 1):
-        travel.append({'from': buildings[i], 'to': buildings[i + 1]})
+    travel: List[Dict] = []
+    for index, current in enumerate(rows):
+        previous_building = buildings[index - 1] if index > 0 else None
+        travel.append({
+            'from': previous_building,
+            'to': buildings[index],
+            'previousLocation': rows[index - 1]['room'] if index > 0 else None,
+            'className': current.get('course_code'),
+            'fullName': current.get('course_name'),
+            'component': current.get('component'),
+            'time': current.get('time'),
+            'location': current.get('room'),
+        })
     return travel
 
 
@@ -317,7 +290,7 @@ def schedule_travel():
     
 @app.route('/api/schedule/import', methods=['POST'])
 def import_schedule_text():
-    """Persist pasted Quest schedule text into the database."""
+    """Persist pasted Quest schedule text into the on-disk JSON store."""
     payload = request.get_json(silent=True) or {}
     raw_text = payload.get('text', '')
     if not isinstance(raw_text, str) or not raw_text.strip():
@@ -331,19 +304,11 @@ def import_schedule_text():
     if not entries:
         return jsonify({'error': 'No classes found in the supplied text.'}), 400
 
-    schedule_file = BASE_DIR / 'schedule.txt'
-
     try:
-        schedule_file.write_text(raw_text.strip() + "\n", encoding='utf-8')
-        conn = db_connect()
+        persist_raw_schedule(raw_text)
+        save_schedule_entries(entries)
     except Exception as exc:
-        return jsonify({'error': str(exc)}), 400
-    try:
-        create_table_if_not_exists(conn)
-        clear_schedule_table(conn)
-        insert_schedule_entries(conn, entries)
-    finally:
-        conn.close()
+        return jsonify({'error': f'Unable to persist schedule: {exc}'}), 500
 
     return jsonify({'imported': len(entries)})
 
@@ -389,14 +354,6 @@ def find_path():
     })
 
 if __name__ == '__main__':
-    # CLI mode: python pathfinder.py SLC MC
-    if len(sys.argv) == 3:
-        from_code = sys.argv[1]
-        to_code = sys.argv[2]
-        cli_find_path(from_code, to_code)
-        sys.exit(0)
-
-    #otherwise start the server
     print(f"Loaded {len(building_map)} buildings")
     print(f"Built graph with {len(nodes_by_id)} nodes and {sum(len(e) for e in edges.values())//2} edges")
     app.run(debug=True, port=5000)
