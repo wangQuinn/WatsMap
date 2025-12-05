@@ -1,40 +1,115 @@
-Campus Pathfinder – Quick Setup (Team 29)
+# Campus Pathfinder – Reproducible Setup
 
-This project runs a Flask backend and a React map so you can paste your
-Quest schedule and see walking routes between classes.
+This repository hosts Team 29's Campus Pathfinder: a Flask backend that serves
+building data and schedules, plus a React/Vite frontend that renders routes on
+a Leaflet map. Follow the steps below to bring the project up on a fresh
+machine.
 
-1.  Install the basics
+## Prerequisites
 
--   Python 3.10+
--   Node 18+
--   Access to a MySQL database (or an SSH tunnel)
+- Python 3.10 or newer (the dev team uses 3.12)
+- Node.js 18 or newer (npm ships with Node)
+- Git
+- (Optional) A Quest schedule you can copy as plain text for testing
 
-3.  Set up your environment file cp .env.example .env Update: 
-.env.example is an example of what your env file should look like!! if you can't connect, make sure it's pointing in the right direction. 
+> All commands below assume Windows PowerShell. Adjust activation commands if
+> you use a different shell.
 
--   SCHEDULE_DB_HOST, SCHEDULE_DB_PORT, SCHEDULE_DB_NAME → your MySQL
-    info
--   VITE_API_BASE → usually http://localhost:5000/api
+## 1. Clone the repository
 
-4.  Import your Quest schedule Option A – CLI: python
-    src/schedule_importer.py login –host –port –database python
-    src/schedule_importer.py import -f src/schedule.txt
-    ^only if the one on the website doesn't work for some reason. 
+```powershell
+git clone https://git.uwaterloo.ca/se101-fall2025/projects/project_team_29.git
+cd project_team_29/Project
+```
 
-Option B – Web app: Start the project, paste your schedule, click Import
-Schedule.
+## 2. Set up Python dependencies
 
-5.  Run the app python run_dev.py from Project folder. Open http://localhost:5173 Ctrl+C
-    stops everything.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install --upgrade pip
+pip install -r src/requirements.txt
+```
 
-6.  How to use it
+## 3. Install frontend dependencies
 
--   Select two buildings → Find Path
--   Pick a date → Load Day’s Route
--   Paste a new schedule when needed
+```powershell
+cd frontend
+npm install
+cd ..
+```
 
-Quick fixes - DB errors: check .env - Missing schedule: re-import your
-Quest export - Frontend can’t reach backend: confirm VITE_API_BASE
+## 4. Configure environment variables (optional)
 
-API endpoints GET /api/buildings POST /api/path GET
-/api/schedule/travel?date=YYYY-MM-DD POST /api/schedule/import
+Most developers rely on the defaults, but you can override them by copying the
+sample file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+- `VITE_API_BASE` controls the frontend's API URL (default is
+    `http://localhost:5000/api`).
+- The legacy MySQL variables are ignored by the current JSON-based importer,
+    so you can leave them untouched unless you switch back to the database
+    workflow.
+
+## 5. Run the application
+
+### One-command launcher (recommended)
+
+```powershell
+python run_dev.py
+```
+
+This starts the Flask API on `http://localhost:5000` and the Vite dev server on
+`http://localhost:5173`. Press `Ctrl+C` to stop both processes.
+
+### Manual start (if you prefer separate terminals)
+
+```powershell
+# Terminal 1 – backend
+.\.venv\Scripts\activate
+python src/shortestPath.py
+
+# Terminal 2 – frontend
+cd frontend
+npm run dev
+```
+
+## 6. Import a schedule
+
+1. Open `http://localhost:5173` in a browser.
+2. Follow the onboarding steps: copy your Quest class schedule, paste it into
+     the text area, and click **Continue**.
+3. The backend stores the parsed data in `src/schedule_data.json`; the frontend
+     immediately loads the routes for the selected day.
+
+### CLI fallback (only if the UI is unavailable)
+
+```powershell
+.\.venv\Scripts\activate
+python src/schedule_importer.py import --source path\to\raw_schedule.txt
+```
+
+The command writes `src/schedule_data.json` and `src/schedule.txt`, which the
+backend reads on the next request.
+
+## 7. Useful commands
+
+- `npm run build` (inside `frontend`) – production build of the React app.
+- `npm run lint` – lint the frontend source.
+- `python -m pytest` – run any Python unit tests (none ship by default, but the
+    command is ready if you add some).
+
+## 8. Troubleshooting
+
+- **Frontend cannot reach the API**: confirm the backend is running on port
+    5000 and that `VITE_API_BASE` matches the URL.
+- **Schedule shows no classes**: ensure your pasted Quest text includes the
+    term header and daily entries; re-import if needed.
+- **Port already in use**: change the backend port by editing
+    `src/shortestPath.py` and update `VITE_API_BASE` accordingly.
+
+You now have a reproducible setup for the Campus Pathfinder application. Enjoy
+plotting those campus routes!
