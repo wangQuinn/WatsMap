@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import "./App.css";
 import Onboarding from "./Onboarding";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5000/api";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5001/api";
 
 interface PathPoint {
   lat: number;
@@ -67,10 +67,12 @@ function MapPage() {
   const [customError, setCustomError] = useState("");
   const [retryingImport, setRetryingImport] = useState(false);
   const scheduleCacheKey = "uwayScheduleText";
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pendingDate, setPendingDate] = useState(() => formatDate(new Date()));
 
-  const formatDate = (date: Date) => {
+  function formatDate(date: Date) {
     return date.toISOString().split("T")[0];
-  };
+  }
 
   const formatDisplayDate = (date: Date) => {
     const today = new Date();
@@ -103,6 +105,7 @@ function MapPage() {
     setDayOffset(newOffset);
     setCurrentDate(newDate);
     setSelectedClassIndex(null);
+    setPendingDate(formatDate(newDate));
   };
 
   const goToNextDay = () => {
@@ -112,12 +115,14 @@ function MapPage() {
     setDayOffset(newOffset);
     setCurrentDate(newDate);
     setSelectedClassIndex(null);
+    setPendingDate(formatDate(newDate));
   };
 
   const goToToday = () => {
     setDayOffset(0);
     setCurrentDate(new Date());
     setSelectedClassIndex(null);
+    setPendingDate(formatDate(new Date()));
   };
 
   useEffect(() => {
@@ -383,24 +388,68 @@ function MapPage() {
 
           {activeView === "schedule" && (
             <div className="date-nav">
-              <div className="date-nav-controls">
-                <button className="nav-arrow" onClick={goToPreviousDay} aria-label="Previous day">
-                  ‹
-                </button>
-                <div className="date-display">
-                  <div className="current-date">{formatDisplayDate(currentDate)}</div>
-                  <div className="date-subtext">{getDateSubtext(currentDate)}</div>
-                </div>
-                <button className="nav-arrow" onClick={goToNextDay} aria-label="Next day">
-                  ›
-                </button>
+            <div className="date-nav-controls">
+              <button className="nav-arrow" onClick={goToPreviousDay} aria-label="Previous day">
+                ‹
+              </button>
+              <div className="date-display">
+                <div className="current-date">{formatDisplayDate(currentDate)}</div>
+                <div className="date-subtext">{getDateSubtext(currentDate)}</div>
               </div>
-              {!isToday && (
-                <button className="today-btn" onClick={goToToday}>
-                  Back to Today
-                </button>
-              )}
+              <button className="nav-arrow" onClick={goToNextDay} aria-label="Next day">
+                ›
+              </button>
+              <button className="calendar-btn" onClick={() => setShowDatePicker(!showDatePicker)} aria-label="Pick a date">
+                📅
+              </button>
             </div>
+            {!isToday && (
+              <button className="today-btn" onClick={goToToday}>
+                Back to Today
+              </button>
+            )}
+
+            {showDatePicker && (
+              <div className="date-picker">
+                <label htmlFor="calendar-input">Jump to date</label>
+                <input
+                  id="calendar-input"
+                  type="date"
+                  value={pendingDate}
+                  onChange={(e) => setPendingDate(e.target.value)}
+                />
+                <div className="date-picker-actions">
+                  <button
+                    className="ghost-btn"
+                    onClick={() => {
+                      setShowDatePicker(false);
+                      setPendingDate(formatDate(currentDate));
+                    }}
+                  >
+                    Close
+                  </button>
+                  <button
+                    className="primary-btn"
+                    onClick={() => {
+                      if (!pendingDate) return;
+                      const target = new Date(pendingDate);
+                      const today = new Date();
+                      const diffDays = Math.floor(
+                        (target.setHours(0, 0, 0, 0) - today.setHours(0, 0, 0, 0)) /
+                          (1000 * 60 * 60 * 24)
+                      );
+                      setDayOffset(diffDays);
+                      setCurrentDate(new Date(pendingDate));
+                      setSelectedClassIndex(null);
+                      setShowDatePicker(false);
+                    }}
+                  >
+                    Go
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
           )}
 
           {activeView === "quick" && (
