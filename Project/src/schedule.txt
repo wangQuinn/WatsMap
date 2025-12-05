@@ -1,446 +1,425 @@
-											
-	
-						
-				
-
 GO!
+
+ 
 Go To
-Wilson Li
+Quinn Wang
 My Academics
 Course Selection (Undergrad only)
 Search for Classes
 Enroll
  	My Class Schedule	 	 	|	 	 	Shopping Cart	 	 	|	 	 	Add	 	 	|	 	 	Drop	 	 	|	 	 	Swap	 	 	|	 	 	Edit	 	 	|	 	 	Term Information	 	 	|	 	 	Exam Information	 
 My Class Schedule
-			
 Select Display Option
 List View
 Weekly Calendar View
-			
 Fall 2025 | Undergraduate | University of Waterloo
-
-	
 Group Box
-		
 Class Schedule Filter Options Collapsible section Class Schedule Filter Options 
-			
 Show Enrolled Classes
 Show Dropped Classes
 Show Waitlisted Classes
-	
-
-	
 CHE 102 - Chemistry for Engineers
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.50
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 5664
-010	
+010
 LEC
-MWF 10:30AM - 11:20AM
+MWF 10:30 - 11:20
 STC 0040
 Yilan Liu
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Yilan Liu
-09/04/2025 - 09/04/2025
+04/09/2025 - 04/09/2025
  
  	
  
-MWF 10:30AM - 11:20AM
+MWF 10:30 - 11:20
 STC 0040
 Yilan Liu
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Yilan Liu
-10/30/2025 - 10/30/2025
+30/10/2025 - 30/10/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Yilan Liu
-11/27/2025 - 11/27/2025
+27/11/2025 - 27/11/2025
 5673
-201	
+201
 TST
-Th 7:00PM - 8:50PM
+Th 19:00 - 20:50
 TBA
 To be Announced
-10/23/2025 - 10/23/2025
-5471
-128	
+23/10/2025 - 23/10/2025
+5473
+130
 TUT
-W 2:30PM - 4:20PM
-ML 349
+W 14:30 - 16:20
+DWE 1502
 To be Announced
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-W 2:30PM - 4:20PM
-ML 246
+W 14:30 - 16:20
+DWE 1502
 To be Announced
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
 CS 137 - Programming Principles
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.50
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 6428
-001	
+001
 LEC
-TTh 10:00AM - 11:20AM
+TTh 10:00 - 11:20
 STC 0040
 Victoria Sakhnini,
 Scott King
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Scott King,
 Victoria Sakhnini
-09/18/2025 - 09/18/2025
+18/09/2025 - 18/09/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Victoria Sakhnini,
 Scott King
-10/02/2025 - 10/02/2025
+02/10/2025 - 02/10/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Scott King,
 Victoria Sakhnini
-10/09/2025 - 10/09/2025
+09/10/2025 - 09/10/2025
  
  	
  
-W 2:30PM - 4:20PM
+W 14:30 - 16:20
 TBA
 Scott King,
 Victoria Sakhnini
-10/22/2025 - 10/22/2025
+22/10/2025 - 22/10/2025
  
  	
  
-TTh 10:00AM - 11:20AM
+TTh 10:00 - 11:20
 STC 0040
 Victoria Sakhnini,
 Scott King
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
 6829
-101	
+101
 TUT
-F 2:30PM - 4:20PM
+F 14:30 - 16:20
 STC 0040
 Scott King,
 Victoria Sakhnini
-09/12/2025 - 10/10/2025
+12/09/2025 - 10/10/2025
  
  	
  
-F 2:30PM - 4:20PM
+F 14:30 - 16:20
 STC 0040
 Victoria Sakhnini,
 Scott King
-10/31/2025 - 11/28/2025
+31/10/2025 - 28/11/2025
 6476
-201	
+201
 LAB
-F 2:30PM - 4:20PM
+F 14:30 - 16:20
 STC 0040
 Victoria Sakhnini,
 Scott King
-09/05/2025 - 09/05/2025
+05/09/2025 - 05/09/2025
 GENE 119 - First-Year Engineering Seminar
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.00
 Non-Graded Component
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 9136
-016	
+016
 SEM
-Th 11:30AM - 12:20PM
+Th 11:30 - 12:20
 STC 0040
 Sarah Meunier,
 Dave Harris
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 11:30AM - 12:20PM
+Th 11:30 - 12:20
 STC 0040
 Dave Harris,
 Sarah Meunier
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
 MATH 115 - Linear Algebra (Eng)
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.50
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 6626
-010	
+010
 LEC
-MWF 12:30PM - 1:20PM
+MWF 12:30 - 13:20
 STC 0040
 Faisal Al-Faisal
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Faisal Al-Faisal
-09/16/2025 - 09/16/2025
+16/09/2025 - 16/09/2025
  
  	
  
-MWF 12:30PM - 1:20PM
+MWF 12:30 - 13:20
 STC 0040
 Faisal Al-Faisal
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Faisal Al-Faisal
-10/28/2025 - 10/28/2025
+28/10/2025 - 28/10/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Faisal Al-Faisal
 11/11/2025 - 11/11/2025
-7110
-201	
-TST
-T 7:00PM - 8:50PM
-TBA
-To be Announced
-10/21/2025 - 10/21/2025
-6749
-119	
+7100
+120
 TUT
-T 2:30PM - 4:20PM
-MC 4040
+T 14:30 - 16:20
+E2 1732
 To be Announced
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-T 2:30PM - 4:20PM
-MC 4040
+T 14:30 - 16:20
+E2 1732
 To be Announced
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
+7110
+201
+TST
+T 19:00 - 20:50
+TBA
+To be Announced
+21/10/2025 - 21/10/2025
 MATH 117 - Calculus 1 (Eng)
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.50
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
-6472
-113	
+6491
+115
 TUT
-Th 2:30PM - 4:20PM
-RCH 204
+Th 14:30 - 16:20
+RCH 308
 To be Announced
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 2:30PM - 4:20PM
-RCH 204
+Th 14:30 - 16:20
+RCH 308
 To be Announced
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
 7112
-201	
+201
 TST
-M 8:30AM - 10:20AM
+M 08:30 - 10:20
 TBA
 To be Announced
-10/20/2025 - 10/20/2025
+20/10/2025 - 20/10/2025
 6365
-005	
+005
 LEC
-MWF 9:30AM - 10:20AM
+MWF 09:30 - 10:20
 STC 0040
 Serge D'Alessio
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Serge D'Alessio
-09/23/2025 - 09/23/2025
+23/09/2025 - 23/09/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Serge D'Alessio
-10/07/2025 - 10/07/2025
+07/10/2025 - 07/10/2025
  
  	
  
-MWF 9:30AM - 10:20AM
+MWF 09:30 - 10:20
 STC 0040
 Serge D'Alessio
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
  
  	
  
-T 8:30AM - 9:50AM
+T 08:30 - 09:50
 STC 0040
 Serge D'Alessio
-11/04/2025 - 11/04/2025
+04/11/2025 - 04/11/2025
 MATH 135 - Algebra (Honours)
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.50
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 6835
-201	
+201
 TST
-M 7:00PM - 8:50PM
+M 19:00 - 20:50
 TBA
 To be Announced
-10/06/2025 - 10/06/2025
-6856
-011	
+06/10/2025 - 06/10/2025
+6857
+012
 LEC
-MWF 1:30PM - 2:20PM
-EIT 1015
-Stephen Obinna
-09/03/2025 - 12/02/2025
+MWF 13:30 - 14:20
+MC 2054
+Andrew Beltaos
+03/09/2025 - 02/12/2025
 7171
-102	
+102
 TUT
-M 4:00PM - 5:20PM
+M 16:00 - 17:20
 STC 1012
 To be Announced
-09/03/2025 - 12/02/2025
+03/09/2025 - 02/12/2025
 MTHEL 99 - First-Year Math Readiness
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.00
 Credit / Non-Credit Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 6823
-002	
+002
 LEC
 TBA
 ONLN - Online
 Owen Woody
-09/03/2025 - 12/02/2025
+03/09/2025 - 02/12/2025
 SE 101 - Intro Methods
-		
-Status	Units	Grading	Deadlines
+Status	Units	Grading	Grade	Deadlines
 Enrolled
 0.25
 Numeric Grading Basis
 Academic Calendar Deadlines
 Class Nbr	Section	Component	Days & Times	Room	Instructor	Start/End Date
 8019
-101	
+101
 SEM
-Th 1:30PM - 2:20PM
+Th 13:30 - 14:20
 STC 0040
 Paul Ward
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 1:30PM - 2:20PM
+Th 13:30 - 14:20
 STC 0040
 Paul Ward
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
 7995
-001	
+001
 LEC
-M 2:30PM - 3:20PM
+M 14:30 - 15:20
 STC 0040
 Paul Ward
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Paul Ward
-09/11/2025 - 09/11/2025
+11/09/2025 - 11/09/2025
  
  	
  
-M 2:30PM - 3:20PM
+M 14:30 - 15:20
 STC 0040
 Paul Ward
-10/27/2025 - 12/02/2025
+27/10/2025 - 02/12/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Paul Ward
-11/06/2025 - 11/06/2025
+06/11/2025 - 06/11/2025
  
  	
  
-Th 8:30AM - 9:50AM
+Th 08:30 - 09:50
 STC 0040
 Paul Ward
-11/13/2025 - 11/13/2025
+13/11/2025 - 13/11/2025
 8071
-201	
+201
 LAB
-T 12:30PM - 2:20PM
+T 12:30 - 14:20
 E2 1792
 Paul Ward
-09/03/2025 - 10/10/2025
+03/09/2025 - 10/10/2025
  
  	
  
-T 12:30PM - 2:20PM
+T 12:30 - 14:20
 E2 1792
 Paul Ward
-10/27/2025 - 12/02/2025
-Printer Friendly Page	
-				
- Go to top iconGo to top
+27/10/2025 - 02/12/2025
+Printer Friendly Page
+Go to top iconGo to top
