@@ -5,6 +5,7 @@ Finds shortest paths between buildings using Dijkstra's algorithm
 """
 
 import json
+import logging
 import math
 from datetime import datetime, date
 from pathlib import Path
@@ -14,12 +15,19 @@ from typing import Dict, List, Tuple, Optional
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
-from schedule_importer import (
+from .schedule_importer import (
     parse_schedule_text,
     save_schedule_entries,
     load_schedule_entries,
     persist_raw_schedule,
 )
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
+
+logger = logging.getLogger("campus_pathfinder")
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend communication
@@ -224,25 +232,26 @@ def fetch_schedule_for_date(date_obj: date) -> List[Dict]:
 
     matches.sort(key=lambda row: parse_start_time(row.get('time')))
 
-    print(f"[schedule] {date_obj.isoformat()} -> {len(matches)} entries")
+    logger.info("Schedule lookup for %s returned %d entries", date_obj.isoformat(), len(matches))
     for item in matches:
-        print(
-            "  -",
+        logger.debug(
+            "class=%s component=%s days=%s time=%s room=%s range=%s-%s",
             item.get('course_code'),
             item.get('component'),
             item.get('days'),
             item.get('time'),
             item.get('room'),
-            f"({item.get('start_date')} to {item.get('end_date')})",
+            item.get('start_date'),
+            item.get('end_date'),
         )
 
     buildings = [extract_building(entry.get('room')) for entry in matches]
     if len(buildings) > 1:
-        print("  Travel sequence:")
+        logger.debug("travel-sequence start")
         for idx in range(len(buildings) - 1):
-            print(f"    {buildings[idx]} -> {buildings[idx + 1]}")
+            logger.debug("leg %s -> %s", buildings[idx], buildings[idx + 1])
     else:
-        print("  Travel sequence: <none>")
+        logger.debug("travel-sequence none")
 
     return matches
 
@@ -268,14 +277,17 @@ def build_travel_response(rows: List[Dict]) -> List[Dict]:
 def handle_schedule_request():
     date_str = request.args.get('date')
     if not date_str:
+        logger.info("/api/schedule/travel missing date parameter")
         return jsonify({'error': 'Missing ?date=YYYY-MM-DD'}), 400
 
     try:
         date_obj = datetime.strptime(date_str, '%Y-%m-%d').date()
     except ValueError:
+        logger.info("/api/schedule/travel invalid date: %s", date_str)
         return jsonify({'error': 'Date must be YYYY-MM-DD'}), 400
 
     rows = fetch_schedule_for_date(date_obj)
+    logger.info("Returning %d travel legs for %s", len(rows), date_str)
     return jsonify(build_travel_response(rows))
 
 
@@ -294,22 +306,27 @@ def import_schedule_text():
     payload = request.get_json(silent=True) or {}
     raw_text = payload.get('text', '')
     if not isinstance(raw_text, str) or not raw_text.strip():
+        logger.info("/api/schedule/import missing text body")
         return jsonify({'error': 'Provide schedule text in the "text" field.'}), 400
 
     try:
         entries = parse_schedule_text(raw_text)
     except Exception as exc:
+        logger.info("Parsing schedule text failed: %s", exc)
         return jsonify({'error': f'Unable to parse schedule text: {exc}'}), 400
 
     if not entries:
+        logger.info("/api/schedule/import found zero classes")
         return jsonify({'error': 'No classes found in the supplied text.'}), 400
 
     try:
         persist_raw_schedule(raw_text)
         save_schedule_entries(entries)
     except Exception as exc:
+        logger.exception("Persisting schedule failed")
         return jsonify({'error': f'Unable to persist schedule: {exc}'}), 500
 
+    logger.info("Imported %d schedule entries", len(entries))
     return jsonify({'imported': len(entries)})
 
 @app.route('/api/path', methods=['POST'])
@@ -320,9 +337,11 @@ def find_path():
     to_code = data.get('to', '').upper()
     
     if not from_code or not to_code:
+        logger.info("/api/path missing codes from=%s to=%s", from_code, to_code)
         return jsonify({'error': 'Missing from or to parameter'}), 400
     
     if from_code not in building_map or to_code not in building_map:
+        logger.info("/api/path unknown code from=%s to=%s", from_code, to_code)
         return jsonify({'error': 'Unknown building code(s)'}), 404
     
     # Find nearest nodes
@@ -336,6 +355,7 @@ def find_path():
     dist, prev = dijkstra(edges, start_id)
     
     if dist[end_id] == float('inf'):
+        logger.info("/api/path no path from %s to %s", from_code, to_code)
         return jsonify({'error': f'No path found from {from_code} to {to_code}'}), 404
     
     # Reconstruct path
@@ -345,6 +365,7 @@ def find_path():
         for nid in node_path
     ]
     
+    logger.info("Path %s -> %s distance %.2f m", from_code, to_code, dist[end_id])
     return jsonify({
         'from': {'code': from_code, 'name': building_map[from_code]['name']},
         'to': {'code': to_code, 'name': building_map[to_code]['name']},
@@ -354,6 +375,10 @@ def find_path():
     })
 
 if __name__ == '__main__':
-    print(f"Loaded {len(building_map)} buildings")
-    print(f"Built graph with {len(nodes_by_id)} nodes and {sum(len(e) for e in edges.values())//2} edges")
+    logger.info("Loaded %d buildings", len(building_map))
+    logger.info(
+        "Graph ready: %d nodes, %d edges",
+        len(nodes_by_id),
+        sum(len(e) for e in edges.values()) // 2,
+    )
     app.run(debug=True, port=5000)

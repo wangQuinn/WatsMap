@@ -5,10 +5,17 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+if not logging.getLogger().hasHandlers():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    )
 
 DATA_STORE = Path(__file__).resolve().parent / "schedule_data.json"
 RAW_TEXT_STORE = Path(__file__).resolve().parent / "schedule.txt"
@@ -19,6 +26,8 @@ TERM_MONTHS: Dict[str, Sequence[int]] = {
     "spring": (5, 6, 7, 8),
     "fall": (8, 9, 10, 11, 12),
 }
+
+logger = logging.getLogger("campus_pathfinder.schedule_importer")
 
 
 def parse_quest_date(value: str, term: Optional[str] = None) -> datetime:
@@ -48,10 +57,12 @@ def parse_quest_date(value: str, term: Optional[str] = None) -> datetime:
 
 
 def parse_schedule_text(text: str) -> List[Dict[str, Any]]:
+    logger.info("Parsing Quest schedule text (chars=%d)", len(text))
     entries: List[Dict[str, Any]] = []
 
     term_match = re.search(r"(Winter|Spring|Fall)\s+\d{4}", text)
     term = term_match.group(0) if term_match else "Unknown Term"
+    logger.debug("Detected term: %s", term)
 
     course_blocks = re.split(r"\n(?=[A-Z]{2,4}\s\d{3,4}\s-\s)", text)
 
@@ -162,24 +173,30 @@ def parse_schedule_text(text: str) -> List[Dict[str, Any]]:
                 "end_date": end_iso,
             })
 
+    logger.info("Extracted %d schedule entries", len(entries))
     return entries
 
 
 def save_schedule_entries(entries: List[Dict[str, Any]]) -> None:
     DATA_STORE.parent.mkdir(parents=True, exist_ok=True)
     DATA_STORE.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+    logger.info("Persisted %d entries to %s", len(entries), DATA_STORE)
 
 
 def load_schedule_entries() -> List[Dict[str, Any]]:
     if not DATA_STORE.exists():
+        logger.debug("No schedule data file found at %s", DATA_STORE)
         return []
     try:
         data = json.loads(DATA_STORE.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
+        logger.warning("Invalid JSON in %s; returning empty list", DATA_STORE)
         return []
+    logger.debug("Loaded %d entries from %s", len(data) if isinstance(data, list) else 0, DATA_STORE)
     return data if isinstance(data, list) else []
 
 
 def persist_raw_schedule(text: str) -> None:
     RAW_TEXT_STORE.parent.mkdir(parents=True, exist_ok=True)
     RAW_TEXT_STORE.write_text(text.strip() + "\n", encoding="utf-8")
+    logger.info("Stored raw schedule text (%d chars) at %s", len(text), RAW_TEXT_STORE)
