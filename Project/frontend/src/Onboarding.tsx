@@ -4,7 +4,7 @@ import step2Img from "./assets/Onboarding two.png";
 import { useNavigate } from "react-router-dom";
 import "./Onboarding.css";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5001/api";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:5000/api";
 
 type OnboardingProps = {
   onSubmitICal?: (url: string) => void; // optional callback for when they hit Continue
